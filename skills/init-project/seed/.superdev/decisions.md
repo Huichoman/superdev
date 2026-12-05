@@ -6,6 +6,6 @@ PR—. Architecture decisions, if the project uses ADRs, go in `docs/adr/` and a
 
 ## Live
 
-- **<date> (<who decided>):** <the decision, and why if it is not obvious>.
+<!-- - **<date> (<who decided>):** <the decision, and why if it is not obvious>. -->
 
 ## Closed — with their pointer

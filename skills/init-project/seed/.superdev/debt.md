@@ -6,6 +6,6 @@ does not solve it. Settled items move down to "Settled" with their pointer.
 
 ## Open
 
-- **<what is missing>.** Trigger: <when it can no longer wait>. Depends on <whom>.
+<!-- - **<what is missing>.** Trigger: <when it can no longer wait>. Depends on <whom>. -->
 
 ## Settled — with their pointer
