@@ -1,6 +1,6 @@
 ---
 name: iniciar-proyecto
-description: Siembra el método superdev en un proyecto, nuevo o existente — AGENTS.md con el método, CLAUDE.md que lo importa, superdev.json con los parámetros, la memoria en .superdev/, docs/tropiezos.md, docs/adr/ y la herramienta de worktrees. Detecta lo que ya hay, propone los parámetros y nunca sobrescribe un archivo sin enseñar el cambio.
+description: Seeds the superdev method into a project, new or existing — AGENTS.md with the method, a CLAUDE.md that imports it, superdev.json with the settings, the memory in .superdev/, docs/tropiezos.md, docs/adr/ and the worktree tool. Detects what is already there, proposes the settings and never overwrites a file without showing the change.
 disable-model-invocation: true
 ---
 

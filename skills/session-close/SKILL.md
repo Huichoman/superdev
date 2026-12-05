@@ -1,6 +1,6 @@
 ---
 name: session-close
-description: Cierra la sesión de trabajo en un proyecto con superdev. Revisa el estado del repositorio, comprueba los invariantes del método —secretos, CI, verificación, ADR aceptados sin editar, decisiones sin registrar—, refresca la memoria de .superdev/, registra los tropiezos nuevos y deja la entrada de la bitácora y el siguiente paso para quien siga, sea el mismo agente u otro.
+description: Closes a work session in a project that uses superdev. Reviews the repository state, checks the method invariants — secrets, CI, verification, accepted ADRs left unedited, unrecorded decisions —, refreshes the memory in .superdev/, records new tool stumbles and leaves the log entry and next step for whoever comes next, the same agent or another.
 ---
 
 Cierre de sesión. Sigue los pasos en orden y escribe en el `idioma` de `superdev.json`. **No commitees

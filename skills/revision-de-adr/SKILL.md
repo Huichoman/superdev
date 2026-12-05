@@ -1,6 +1,6 @@
 ---
 name: revision-de-adr
-description: Revisa un ADR antes de pedir la aprobación de quien decide. Comprueba su forma, contrasta contra el código cada cosa que dice que existe, lo cruza con las decisiones ya tomadas y recorre sus reglas nuevas con escenas reales de uso. Deja un informe de una sola pasada que separa lo que impide aceptarlo de lo que puede resolverse después.
+description: Reviews an ADR before asking the decision-maker for approval. Checks its form, verifies against the code everything it says already exists, cross-checks it with decisions already made and walks its new rules through real usage scenes. Leaves a single-pass report that separates what blocks acceptance from what can be solved later.
 ---
 
 Revisas un ADR en el `idioma` de `superdev.json`. **La revisión es una sola pasada**: todo lo que

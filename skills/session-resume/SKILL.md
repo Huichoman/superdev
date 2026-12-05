@@ -1,6 +1,6 @@
 ---
 name: session-resume
-description: Retoma la sesión de trabajo en un proyecto con superdev. Lee la bitácora y la memoria de .superdev/, las contrasta contra el estado real del repositorio, del CI y de las herramientas, y presenta un briefing de forma fija listo para arrancar. Sirve igual si la sesión anterior la hizo otro agente.
+description: Resumes a work session in a project that uses superdev. Reads the log and the memory in .superdev/, checks them against the real state of the repository, CI and local tools, and gives a fixed-format briefing ready to start. Works the same if the previous session was run by another agent.
 ---
 
 Briefing de reanudación. Sigue los pasos en orden y escribe en el `idioma` de `superdev.json`.

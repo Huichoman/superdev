@@ -1,6 +1,6 @@
 ---
 name: registrar-tropiezo
-description: Escribe en docs/tropiezos.md un error de herramienta o de stack que ya costó tiempo y quedó resuelto y comprobado, con síntoma literal, causa y qué se hace, bajo su herramienta. Comprueba antes que no esté ya escrito. Úsala al cerrar sesión o justo después de resolver un tropiezo.
+description: Records in docs/tropiezos.md a tool or stack error that already cost time and is solved and verified, with its literal symptom, cause and fix, under its tool. Checks first that it is not already recorded. Use it when closing a session or right after solving a stumble.
 ---
 
 Registras un tropiezo en `docs/tropiezos.md`, en el `idioma` de `superdev.json`.

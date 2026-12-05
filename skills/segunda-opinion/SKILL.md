@@ -1,6 +1,6 @@
 ---
 name: segunda-opinion
-description: Pide al otro agente de código una segunda opinión sobre el cambio actual — una revisión a ciegas del diff contra su especificación, o un intento de romper la implementación con tests en un worktree aparte. Solo corre si superdev.json la enciende. Lo que vuelve se clasifica y se verifica contra el código antes de creerlo.
+description: Asks the other coding agent for a second opinion on the current change — a blind review of the diff against its specification, or an attempt to break the implementation with tests in a separate worktree. Runs only if superdev.json turns it on. What comes back is classified and verified against the code before being believed.
 disable-model-invocation: true
 ---
 
