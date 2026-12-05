@@ -85,3 +85,12 @@ test("being inside a linked worktree is detected by git-dir differing from commo
   assert.equal(isLinkedWorktree("/r/.git", "/r/.git"), false);
   assert.equal(isLinkedWorktree("/r/.git/worktrees/login", "/r/.git"), true);
 });
+
+test("the tool reports its version, the same one it exports, so a seeded copy can be compared with the plugin's", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const tool = fileURLToPath(new URL("../skills/init-project/seed/tools/worktree.mjs", import.meta.url));
+  const { VERSION } = await import("../skills/init-project/seed/tools/worktree.mjs");
+  assert.match(VERSION ?? "", /^\d+\.\d+\.\d+$/);
+  assert.equal(execFileSync("node", [tool, "--version"], { encoding: "utf8" }).trim(), VERSION);
+});

@@ -13,7 +13,24 @@ nothing is committed: at the end you say what was left, and whoever asked decide
 1. Is it a git repository? If not, offer `git init` and wait for the answer.
 2. Look at what already exists: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `superdev.json`, `docs/adr/`,
    `docs/stumbles.md`, `tools/worktree.mjs`, `.superdev/`, `.gitignore`.
-3. If `superdev.json` already exists, the project is already seeded: offer to update only what is missing.
+3. If `superdev.json` already exists, the project is already seeded: go to **Updating a seeded project**
+   at the end, instead of steps 1–3.
+
+## Updating a seeded project
+
+The project keeps its own copies of what was seeded. Compare them with the ones in `seed/`:
+
+1. **The worktree tool:** `node tools/worktree.mjs --version` against `node seed/tools/worktree.mjs
+   --version`. If the project's is older (or has no `--version`), show the diff and, with a yes, replace
+   the project's file with the plugin's. If the versions match but the content differs, the project
+   changed it on purpose: show the difference and leave it.
+2. **The method:** the `<!-- superdev-method: X.Y.Z -->` marker on the first line of the project's
+   `AGENTS.md` against the one in `seed/AGENTS.md` (no marker means it predates 1.0.0). If it is behind,
+   read the plugin's `CHANGELOG.md` (two folders up from this skill) and apply the steps of every version
+   after the project's, **in the project's `language` and keeping what the project added**. Show the
+   changes before writing them, and update the marker at the end.
+3. **What is missing:** any seed file that does not exist in the project, as in step 2 below.
+4. Say what was updated, what was left as is and why, and propose the commit message. **Do not commit.**
 
 ## 1. The settings
 

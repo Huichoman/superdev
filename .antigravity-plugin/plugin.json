@@ -3,6 +3,6 @@
   "name": "superdev",
   "displayName": "superdev",
   "description": "A workflow for coding agents: sessions that resume and close with evidence, project memory in files, a worktree per task, test first, read-only reviewers and a second opinion from another agent.",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "license": "MIT"
 }
