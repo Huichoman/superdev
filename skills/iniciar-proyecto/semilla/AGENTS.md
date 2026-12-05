@@ -118,6 +118,16 @@ depurar.
 - **El agente `implementador`** recibe una tarea ya especificada y su worktree, y devuelve un reporte de
   forma fija. **Los revisores** (`revisor-de-redaccion`, `cazador-de-fallos-silenciosos`) son de solo
   lectura: marcan, no corrigen.
+- **Lo que hace la sesión principal con cada estado del implementador:**
+
+| Estado | Qué se hace |
+|---|---|
+| `terminado` | Se revisa el diff y la evidencia de `.superdev/reportes/` antes de darlo por bueno |
+| `terminado-con-dudas` | Igual, y las dudas se resuelven antes de publicar |
+| `necesita-contexto` | Se le da lo que pide y se relanza |
+| `necesita-decision` | Se lleva la pregunta a quien decide, con su escena; no se decide por él |
+| `bloqueado` | Se diagnostica la causa. Nunca se relanza igual esperando otro resultado |
+
 - **A un revisor se le da el material, no tu conclusión.** Si le das la conclusión, te la devuelve
   confirmada.
 - **Lo que vuelve de un subagente o de otro agente se verifica** antes de darlo por bueno.
