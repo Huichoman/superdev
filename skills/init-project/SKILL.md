@@ -22,7 +22,7 @@ marked:
 
 | Field | How to propose it |
 |---|---|
-| `language` | The one used by existing documents; if there are none, ask. It is the language of everything written for people |
+| `language` | It depends on **who reads the project**, not on the plugin's language or the language of this conversation. Look at its audience: a public or open-source project usually means `en`; a team's or a client's project, the language that team works in. Existing documents (README, docs, commit messages) are evidence of that audience. If the audience is not clear, ask who will read the project, and say why you propose what you propose. It is the language of everything written for people |
 | `mainAgent` | The agent running this skill (`claude` or `antigravity`) |
 | `secondOpinion` | `null` by default. If turned on, the other agent: the one that is not the main one |
 | `secondOpinionModel` | `null` unless a specific model is wanted for the other agent |
