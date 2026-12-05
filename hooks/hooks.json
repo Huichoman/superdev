@@ -1,0 +1,22 @@
+{
+  "description": "superdev: confirma antes de commitear o pushear, anota la actividad y recuerda dónde está la memoria del proyecto.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hooks/superdev-hook.mjs"], "timeout": 10 }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hooks/superdev-hook.mjs"], "timeout": 10 }]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hooks/superdev-hook.mjs"], "timeout": 10 }]
+      }
+    ]
+  }
+}

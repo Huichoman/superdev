@@ -1,5 +1,6 @@
 {
   "name": "superdev",
+  "description": "El flujo de trabajo superdev para agentes de código.",
   "owner": {
     "name": "José Luis Santiago"
   },
