@@ -1,6 +1,6 @@
 {
   "name": "superdev",
-  "description": "El flujo de trabajo superdev para agentes de código.",
+  "description": "The superdev workflow for coding agents.",
   "owner": {
     "name": "José Luis Santiago"
   },
@@ -8,7 +8,7 @@
     {
       "name": "superdev",
       "source": "./",
-      "description": "Un flujo de trabajo con agentes de código: sesiones con evidencia, memoria en archivos, worktrees, prueba primero y revisores."
+      "description": "A workflow for coding agents: sessions with evidence, memory in files, worktrees, test first and reviewers."
     }
   ]
 }

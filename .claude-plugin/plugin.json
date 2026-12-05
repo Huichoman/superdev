@@ -1,6 +1,6 @@
 {
   "name": "superdev",
-  "description": "Un flujo de trabajo con agentes de código: sesiones que se retoman y se cierran con evidencia, memoria del proyecto en archivos, worktrees por tarea, prueba primero, revisores de solo lectura y segunda opinión de otro agente.",
+  "description": "A workflow for coding agents: sessions that resume and close with evidence, project memory in files, a worktree per task, test first, read-only reviewers and a second opinion from another agent.",
   "author": {
     "name": "José Luis Santiago"
   }
