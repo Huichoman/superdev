@@ -1,11 +1,11 @@
-# Deuda con disparador
+# Debt with a trigger
 
-Lo pendiente, cada cosa con **su disparador** —el momento en que deja de poder esperar— y **de quién
-depende**. Lo que depende de otra persona se nombra en cada briefing mientras siga abierto: no se
-resuelve trabajando más. Lo saldado baja a «Saldada» con su puntero.
+What is pending, each item with **its trigger** —the moment it can no longer wait— and **who it depends
+on**. Whatever depends on another person is named in every briefing while it stays open: working harder
+does not solve it. Settled items move down to "Settled" with their pointer.
 
-## Abierta
+## Open
 
-- **<qué falta>.** Disparador: <cuándo deja de poder esperar>. De <quién>.
+- **<what is missing>.** Trigger: <when it can no longer wait>. Depends on <whom>.
 
-## Saldada — con su puntero
+## Settled — with their pointer

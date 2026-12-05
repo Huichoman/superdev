@@ -1,11 +1,11 @@
-# Decisiones vivas
+# Live decisions
 
-**Nada se borra de aquí: se mueve.** Una decisión está viva mientras condicione trabajo que aún no
-existe. Cuando se ejecuta, baja a «Cerradas» con el puntero a donde vive ahora —un ADR, un archivo, un
-PR—. Las de arquitectura, si el proyecto usa ADR, van en `docs/adr/` y aquí no se repiten.
+**Nothing is deleted here: it moves.** A decision is live while it still shapes work that does not exist
+yet. Once carried out, it moves down to "Closed" with a pointer to where it lives now —an ADR, a file, a
+PR—. Architecture decisions, if the project uses ADRs, go in `docs/adr/` and are not repeated here.
 
-## Vivas
+## Live
 
-- **<fecha> (<quién decidió>):** <la decisión, y por qué si no es obvio>.
+- **<date> (<who decided>):** <the decision, and why if it is not obvious>.
 
-## Cerradas — con su puntero
+## Closed — with their pointer

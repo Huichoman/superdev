@@ -1,28 +1,28 @@
-# 0001. Registrar las decisiones de arquitectura como ADR
+# 0001. Record architecture decisions as ADRs
 
-**Estado:** aceptada · **Fecha:** <fecha de inicio del proyecto> · **Decide:** <quién>
+**Status:** accepted · **Date:** <project start date> · **Decided by:** <who>
 
-## Contexto
+## Context
 
-Una decisión de arquitectura que vive solo en una conversación se pierde, y una que se edita después de
-tomada borra la razón por la que se tomó. Hace falta saber, meses después, qué se decidió, por qué y qué
-se descartó.
+An architecture decision that lives only in a conversation gets lost, and one that is edited after it was
+made erases the reason it was made. Months later, we need to know what was decided, why, and what was
+discarded.
 
-## Decisión
+## Decision
 
-- Cada decisión de arquitectura se escribe como un ADR en `docs/adr/`, numerado, con la forma de
-  [la plantilla](plantilla.md), y entra en el índice de [README.md](README.md).
-- **Un ADR aceptado no se edita.** Si la decisión cambia, se escribe uno nuevo que dice a cuál
-  sustituye, y el viejo pasa a «sustituido por NNNN» —ese es el único cambio que admite—.
-- La prueba para saber si algo es un ADR: *si cambiaras de lenguaje, de nube y de herramientas, ¿sigue
-  siendo verdad?* Si sigue siéndolo, es una regla de negocio y no va aquí.
+- Every architecture decision is written as an ADR in `docs/adr/`, numbered, in the shape of
+  [the template](template.md), and listed in the [index](README.md).
+- **An accepted ADR is not edited.** If the decision changes, a new one is written that says which one it
+  supersedes, and the old one becomes "superseded by NNNN" —the only change it accepts—.
+- The test for whether something is an ADR: *if you changed language, cloud and tools, would it still be
+  true?* If it would, it is a business rule and does not go here.
 
-## Alternativas descartadas
+## Alternatives discarded
 
-- **Decisiones en el README o en un documento único que se edita:** pierde la historia y la razón.
-- **Sin registro:** cada decisión se vuelve a discutir cuando alguien no estuvo.
+- **Decisions in the README or in a single document that gets edited:** loses the history and the reason.
+- **No record:** every decision gets reopened whenever someone was not there.
 
-## Consecuencias
+## Consequences
 
-Escribir un ADR cuesta minutos y evita reabrir lo decidido. `session-close` comprueba que ningún ADR
-aceptado se haya editado.
+Writing an ADR takes minutes and avoids reopening what was decided. `session-close` checks that no
+accepted ADR has been edited.

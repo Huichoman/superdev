@@ -1,77 +1,75 @@
 ---
-name: segunda-opinion
+name: second-opinion
 description: Asks the other coding agent for a second opinion on the current change — a blind review of the diff against its specification, or an attempt to break the implementation with tests in a separate worktree. Runs only if superdev.json turns it on. What comes back is classified and verified against the code before being believed.
 disable-model-invocation: true
 ---
 
-Pides una segunda opinión al otro agente, en el `idioma` de `superdev.json`.
+You ask the other agent for a second opinion, in the `language` of `superdev.json`.
 
-## 0. ¿Se puede?
+## 0. Is it allowed?
 
-1. Lee `segundaOpinion` en `superdev.json`. **Si es `null`, para**: di que está apagada y que se
-   enciende en ese archivo. Mandar código a otro proveedor es una decisión de quien es dueño del
-   proyecto, no del agente.
-2. Comprueba que el otro agente esté instalado y con sesión: `agy --version` o `claude --version`.
-3. **Ningún secreto sale.** Revisa el diff que vas a mandar: si trae un `.env`, una clave o un token,
-   para y dilo.
+1. Read `secondOpinion` in `superdev.json`. **If it is `null`, stop**: say it is off and that it is turned
+   on in that file. Sending code to another provider is a decision for the project's owner, not for the
+   agent.
+2. Check that the other agent is installed and logged in: `agy --version` or `claude --version`.
+3. **No secret leaves.** Review the diff you are about to send: if it carries a `.env`, a key or a token,
+   stop and say so.
 
-## 1. El modo
+## 1. The mode
 
-- **`revisar`** (por defecto): el otro agente lee el diff y la especificación, sin escribir nada, y
-  busca qué está mal.
-- **`romper`**: el otro agente escribe tests que intenten romper el cambio, en un worktree aparte.
+- **`review`** (default): the other agent reads the diff and the specification, writing nothing, and looks
+  for what is wrong.
+- **`break`**: the other agent writes tests that try to break the change, in a separate worktree.
 
-## 2. El encargo
+## 2. The brief
 
-Crea `.superdev/segunda-opinion/<AAAA-MM-DD>-<tema>/` con:
+Create `.superdev/second-opinion/<YYYY-MM-DD>-<topic>/` with:
 
-- `diff.patch`: `git diff <ramaBase>...HEAD` más lo que esté sin commitear.
-- `encargo.md`: la plantilla del modo, de la carpeta `prompts/` de esta skill, con sus marcadores
-  llenos: la especificación (rutas, no resúmenes), el diff y qué se espera de vuelta.
+- `diff.patch`: `git diff <baseBranch>...HEAD` plus whatever is uncommitted.
+- `brief.md`: the template for the mode, from this skill's `prompts/` folder, with its placeholders filled
+  in: the specification (paths, not summaries), the diff, and what is expected back.
 
-**No pongas en el encargo tu conclusión** —ni «creo que está bien», ni dónde sospechas que falla—. Si
-el revisor la conoce, te la devuelve confirmada.
+**Do not put your conclusion in the brief** —neither "I think it is fine" nor where you suspect it fails—.
+If the reviewer knows it, it hands it back confirmed.
 
-## 3. Correrlo
+## 3. Running it
 
-Desde la raíz del proyecto (en `romper`, desde el worktree aparte, creado con
-`node tools/worktree.mjs crear segunda-opinion-<tema> --tipo chore`):
+From the project root (in `break`, from the separate worktree, created with
+`node tools/worktree.mjs create second-opinion-<topic> --type chore`):
 
-| Otro agente | `revisar` | `romper` |
+| Other agent | `review` | `break` |
 |---|---|---|
-| `antigravity` | `agy -p "Lee <ruta>/encargo.md y sigue sus instrucciones." --output-format json` | lo mismo, desde el worktree |
-| `claude` | `claude -p "Lee <ruta>/encargo.md y sigue sus instrucciones." --output-format json --permission-mode plan` | `claude -p "…" --output-format json --permission-mode acceptEdits --max-turns 30`, desde el worktree |
+| `antigravity` | `agy -p "Read <path>/brief.md and follow its instructions." --output-format json` | the same, from the worktree |
+| `claude` | `claude -p "Read <path>/brief.md and follow its instructions." --output-format json --permission-mode plan` | `claude -p "…" --output-format json --permission-mode acceptEdits --max-turns 30`, from the worktree |
 
-Si `superdev.json` trae `segundaOpinionModelo`, se añade `--model <modelo>`. Guarda la salida cruda en
-`respuesta.json`.
+If `superdev.json` has `secondOpinionModel`, add `--model <model>`. Save the raw output to `response.json`.
 
-**Comprueba que de verdad corrió.** En `agy`, el campo `status` debe ser `SUCCESS`, y la salida de
-error no debe traer avisos de acciones rechazadas: en modo headless, lo que necesita aprobación se
-rechaza en silencio y aun así termina con 0. En `claude`, el texto está en `result`. Si no corrió
-bien, dilo y no inventes la opinión.
+**Check that it really ran.** In `agy`, the `status` field must be `SUCCESS`, and stderr must not carry
+warnings about rejected actions: in headless mode, whatever needs approval is silently rejected and it
+still exits with 0. In `claude`, the text is in `result`. If it did not run properly, say so and do not
+make up the opinion.
 
-## 4. Lo que vuelve
+## 4. What comes back
 
-**En `revisar`**, clasifica cada hallazgo:
+**In `review`**, classify each finding:
 
-| Clase | Qué es | Qué se hace |
+| Class | What it is | What is done |
 |---|---|---|
-| Contrato mal leído | El revisor entendió mal la especificación | Se descarta, y se anota si la especificación es ambigua |
-| Accionable | Un defecto real | Se comprueba contra el código con `archivo:línea` antes de aceptarlo |
-| Trade-off | Una alternativa razonable, no un defecto | Se lleva a quien decide si importa |
-| Ruido | Estilo, gustos, lo que no aplica | Se descarta |
+| Misread contract | The reviewer misunderstood the specification | Discarded, noting whether the specification is ambiguous |
+| Actionable | A real defect | Checked against the code with `file:line` before accepting it |
+| Trade-off | A reasonable alternative, not a defect | Taken to whoever decides if it matters |
+| Noise | Style, taste, what does not apply | Discarded |
 
-**En `romper`**, corre tú sus tests. Un test que falla **por la aserción** contra el comportamiento
-especificado es un hallazgo real; uno que falla por compilar mal o por probar algo fuera de la
-especificación, no.
+**In `break`**, run its tests yourself. A test that fails **on its assertion** against the specified
+behavior is a real finding; one that fails to compile or tests something outside the specification is not.
 
-A lo sumo **dos rondas** con el mismo cambio: más vueltas son teatro de revisión.
+At most **two rounds** on the same change: more rounds are review theater.
 
-## 5. El informe
+## 5. The report
 
-- Qué se mandó (rutas) y a qué agente.
-- Los hallazgos **accionables y comprobados**, con `archivo:línea` y su escena.
-- Los trade-offs que conviene decidir.
-- Lo descartado, en una línea por clase.
+- What was sent (paths) and to which agent.
+- The **actionable, verified** findings, with `file:line` and their scene.
+- The trade-offs worth deciding.
+- What was discarded, one line per class.
 
-Cuando termines, quita el worktree de `romper` si no hay nada que conservar.
+When done, remove the `break` worktree if there is nothing to keep.

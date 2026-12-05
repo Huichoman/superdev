@@ -1,20 +1,18 @@
 {
-  "idioma": "es",
-  "agentePrincipal": "claude",
-  "segundaOpinion": null,
-  "segundaOpinionModelo": null,
-  "verificacion": null,
-  "alRetomar": [],
-  "ramaBase": "main",
-  "prefijoDeTareas": null,
+  "language": "en",
+  "mainAgent": "claude",
+  "secondOpinion": null,
+  "secondOpinionModel": null,
+  "verify": null,
+  "onResume": [],
+  "baseBranch": "main",
+  "taskPrefix": null,
   "adr": true,
   "worktree": {
-    "copiar": [
-      ".env"
-    ],
-    "puertos": {},
-    "pasoDePuertos": 10,
-    "alCrear": [],
-    "alQuitar": []
+    "copy": [".env"],
+    "ports": {},
+    "portStep": 10,
+    "onCreate": [],
+    "onRemove": []
   }
 }

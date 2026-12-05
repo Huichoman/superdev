@@ -1,18 +1,18 @@
-# Bitácora de sesiones
+# Session log
 
-Una entrada por sesión, la más nueva arriba. La escribe `session-close` con esta forma:
+One entry per session, newest on top. `session-close` writes it in this shape:
 
 ```
-## AAAA-MM-DD · <título de la sesión>
+## YYYY-MM-DD · <session title>
 
-**Agente:** <claude | antigravity> · **Rama:** <rama> · **Estado:** <cerrado | a medias>
-**Entorno:** <qué corre, la verificación y el CI>
+**Agent:** <claude | antigravity> · **Branch:** <branch> · **Status:** <closed | half-done>
+**Environment:** <what runs, verification and CI>
 
-- <lo hecho, con la evidencia>
+- <what was done, with the evidence>
 
-**Decisiones:** <las tomadas, con quién>
-**Descartado:** <lo que se probó y no, con por qué>
-**Comprobado y limpio:** <lo verificado> · **Nunca comprobado:** <lo que no>
-**Siguiente:** <la tarea concreta>
-**Riesgos y cabos sueltos:** <o «ninguno»>
+**Decisions:** <the ones taken, and with whom>
+**Discarded:** <what was tried and not, and why>
+**Checked and clean:** <what was verified> · **Never checked:** <what was not>
+**Next:** <the concrete task>
+**Risks and loose ends:** <or "none">
 ```

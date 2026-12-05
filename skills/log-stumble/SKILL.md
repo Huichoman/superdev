@@ -1,43 +1,44 @@
 ---
-name: registrar-tropiezo
-description: Records in docs/tropiezos.md a tool or stack error that already cost time and is solved and verified, with its literal symptom, cause and fix, under its tool. Checks first that it is not already recorded. Use it when closing a session or right after solving a stumble.
+name: log-stumble
+description: Records in docs/stumbles.md a tool or stack error that already cost time and is solved and verified, with its literal symptom, cause and fix, under its tool. Checks first that it is not already recorded. Use it when closing a session or right after solving a stumble.
 ---
 
-Registras un tropiezo en `docs/tropiezos.md`, en el `idioma` de `superdev.json`.
+You record a stumble in `docs/stumbles.md`, in the `language` of `superdev.json`.
 
-## 1. ¿Va aquí?
+## 1. Does it belong here?
 
-Solo si se cumplen las tres:
+Only if all three hold:
 
-- **Está resuelto y comprobado**: la solución se probó y funcionó. Lo que sigue abierto va a
-  `.superdev/deuda.md`.
-- **Es de una herramienta o del stack**, no un defecto del código del proyecto (eso se arregla) ni una
-  decisión (eso va a un ADR o a `decisiones.md`).
-- **Le puede volver a pasar a alguien**, en este proyecto o en otro con un stack parecido.
+- **It is solved and verified**: the fix was tried and worked. What is still open goes to
+  `.superdev/debt.md`.
+- **It is about a tool or the stack**, not a defect in the project's code (that gets fixed) nor a decision
+  (that goes to an ADR or `decisions.md`).
+- **It can happen again to someone**, in this project or another with a similar stack.
 
-## 2. ¿Ya está?
+## 2. Is it already there?
 
-Busca el síntoma en el archivo: el mensaje de error literal o su parte distintiva. Si ya hay una
-entrada, **se corrige esa** —se añade la variante, se precisa la causa— en lugar de escribir otra.
+Search the file for the symptom: the literal error message or its distinctive part. If there is already an
+entry, **that one is corrected** —add the variant, sharpen the cause— instead of writing another.
 
-## 3. La entrada
+## 3. The entry
 
-Bajo la sección de su herramienta (`## Git`, `## Docker`, `## Prisma`…); si no existe, se crea. Con
-esta forma y nada más:
+Under its tool's section (`## Git`, `## Docker`, `## Prisma`…); if it does not exist, create it. In this
+shape and nothing more:
 
 ```markdown
-### <El síntoma literal: el mensaje de error o lo que se ve en pantalla>
+### <The literal symptom: the error message or what shows on screen>
 
-**Causa:** <por qué pasa, en una o dos frases>.
+**Cause:** <why it happens, in one or two sentences>.
 
-**Qué se hace:** <el comando o el cambio que lo resuelve, tal como se comprobó>.
+**Fix:** <the command or change that solves it, as it was verified>.
 ```
 
-- **El título es el síntoma, no la explicación**: es lo que alguien va a buscar cuando le pase.
-- **Sin narrar la sesión** en que ocurrió, y sin nombres de personas ni del proyecto: cada entrada se
-  lee sola y se puede llevar a otro proyecto.
-- Si la solución depende de una versión, se dice cuál.
+- **The title is the symptom, not the explanation**: it is what someone will search for when it happens to
+  them.
+- **Without narrating the session** it happened in, and without names of people or of the project: each
+  entry reads on its own and can be taken to another project.
+- If the fix depends on a version, say which.
 
-## 4. Cierre
+## 4. Close
 
-Enseña la entrada escrita y en qué sección quedó.
+Show the written entry and which section it went into.

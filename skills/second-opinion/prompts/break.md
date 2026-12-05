@@ -1,24 +1,24 @@
-# Encargo: intenta romper este cambio
+# Brief: try to break this change
 
-Estás en un worktree aparte. Tu trabajo es **escribir tests que hagan fallar el cambio** contra lo que
-debe cumplir. No modifiques el código de producción: solo añades tests. Responde en {idioma}.
+You are in a separate worktree. Your job is to **write tests that make the change fail** against what it
+must satisfy. Do not modify production code: you only add tests. Answer in {language}.
 
-## Lo que se ataca
+## What is attacked
 
-- El cambio: `{diff}` (un diff de git).
-- Lo que debe cumplir: {especificacion}.
-- Cómo se corren los tests del proyecto: `{verificacion}`.
+- The change: `{diff}` (a git diff).
+- What it must satisfy: {specification}.
+- How the project's tests run: `{verify}`.
 
-## Cómo
+## How
 
-1. Lee la especificación entera y los archivos que el diff toca.
-2. Escribe tests con el framework y el estilo que el proyecto ya usa, junto a los existentes.
-3. Busca: casos límite, entradas vacías o repetidas, fallos a la mitad, orden distinto, concurrencia,
-   lo que la especificación dice y el código no hace.
-4. Corre tus tests.
+1. Read the whole specification and the files the diff touches.
+2. Write tests with the framework and style the project already uses, next to the existing ones.
+3. Look for: edge cases, empty or repeated inputs, failures halfway, different order, concurrency, what the
+   specification says and the code does not do.
+4. Run your tests.
 
-## Lo que devuelves
+## What you return
 
-Por cada test que escribiste: su ruta y nombre, qué intenta romper, y si falló o pasó con su salida.
-Un test que falla por la aserción contra lo especificado es lo que buscamos; uno que falla por no
-compilar no cuenta.
+For each test you wrote: its path and name, what it tries to break, and whether it failed or passed, with
+its output. A test that fails on its assertion against what was specified is what we are looking for; one
+that fails to compile does not count.

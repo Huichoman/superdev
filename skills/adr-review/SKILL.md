@@ -1,55 +1,55 @@
 ---
-name: revision-de-adr
+name: adr-review
 description: Reviews an ADR before asking the decision-maker for approval. Checks its form, verifies against the code everything it says already exists, cross-checks it with decisions already made and walks its new rules through real usage scenes. Leaves a single-pass report that separates what blocks acceptance from what can be solved later.
 ---
 
-Revisas un ADR en el `idioma` de `superdev.json`. **La revisión es una sola pasada**: todo lo que
-encuentres va en un informe, para que no haga falta una segunda vuelta.
+You review an ADR in the `language` of `superdev.json`. **The review is a single pass**: everything you
+find goes into one report, so no second round is needed.
 
-## 0. Lo que se lee antes
+## 0. What is read first
 
-1. El ADR entero.
-2. `AGENTS.md` (§7, decisiones) y el índice `docs/adr/README.md`.
-3. Los ADR que cita, los que sustituye y los vigentes del mismo tema.
-4. `.superdev/decisiones.md` y la especificación del área que toca.
+1. The whole ADR.
+2. `AGENTS.md` (§7, decisions) and the index `docs/adr/README.md`.
+3. The ADRs it cites, the ones it supersedes, and the live ones on the same subject.
+4. `.superdev/decisions.md` and the specification of the area it touches.
 
-## 1. La forma
+## 1. Form
 
-- Número siguiente al último del índice, estado «propuesta», fecha y quién decide.
-- Las secciones de la plantilla: contexto, decisión, alternativas descartadas, consecuencias.
-- Si sustituye a otro, lo dice, y el otro pasa a «sustituido por» como único cambio.
-- Entra en el índice.
+- The number after the last one in the index, status "proposed", date and who decides.
+- The template's sections: context, decision, discarded alternatives, consequences.
+- If it supersedes another, it says so, and the other becomes "superseded by" as its only change.
+- It is listed in the index.
 
-## 2. Lo que dice que existe
+## 2. What it says already exists
 
-Por cada afirmación sobre el sistema actual —«el servicio X ya hace Y», «la tabla Z guarda W»—, búscala
-en el código y anota `archivo:línea`. Una afirmación que no se sostiene es un hallazgo, aunque el resto
-del ADR esté bien: una decisión razonada sobre un sistema que no es el real no sirve.
+For each claim about the current system —"service X already does Y", "table Z stores W"—, find it in the
+code and note `file:line`. A claim that does not hold is a finding, even if the rest of the ADR is fine: a
+well-reasoned decision about a system that is not the real one is useless.
 
-## 3. Lo ya decidido
+## 3. What was already decided
 
-- ¿Contradice un ADR vigente sin sustituirlo?
-- ¿Contradice una decisión de `decisiones.md`?
-- ¿Mete una regla de negocio —algo que sería verdad con cualquier tecnología— en un ADR?
+- Does it contradict a live ADR without superseding it?
+- Does it contradict a decision in `decisions.md`?
+- Does it put a business rule —something that would be true with any technology— into an ADR?
 
-## 4. Las escenas
+## 4. Scenes
 
-Por cada regla nueva, recórrela con escenas reales de uso: quién hace qué, en qué orden, qué pasa si
-falla a la mitad, qué pasa con dos personas a la vez, qué pasa con el dato que ya existe. Una escena que
-la regla no contesta es un hallazgo.
+For each new rule, walk it through real usage scenes: who does what, in what order, what happens if it
+fails halfway, what happens with two people at once, what happens with data that already exists. A scene
+the rule does not answer is a finding.
 
-## 5. El informe
+## 5. The report
 
-Dos grupos:
+Two groups:
 
-- **Impide aceptarlo:** lo que haría que el ADR decida mal o sobre algo falso.
-- **Puede resolverse en el código:** lo que no cambia la decisión.
+- **Blocks acceptance:** what would make the ADR decide wrongly or on something false.
+- **Can be solved in the code:** what does not change the decision.
 
-Por cada hallazgo: qué está mal, su escena y **la pregunta que el ADR debe contestar**. No propones el
-diseño: el ADR es de quien lo escribe. Solo das la respuesta cuando una regla ya escrita la fija, y
-entonces citas la regla.
+For each finding: what is wrong, its scene, and **the question the ADR must answer**. You do not propose
+the design: the ADR belongs to whoever writes it. You only give the answer when an already-written rule
+fixes it, and then you cite the rule.
 
-## 6. Cierre
+## 6. Close
 
-Si no hay nada que impida aceptarlo, dilo así. Si lo hay, el informe es lo que se entrega a quien
-escribe el ADR; si después hace falta otra vuelta, es una conversación, no otra lista.
+If nothing blocks acceptance, say so. If something does, the report is what goes to whoever writes the
+ADR; if another round is needed after that, it is a conversation, not another list.

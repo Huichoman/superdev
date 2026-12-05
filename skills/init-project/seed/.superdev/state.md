@@ -1,9 +1,9 @@
-# Estado
+# State
 
-**Solo estado.** Se reescribe entero en cada cierre de sesión. Las decisiones van en `decisiones.md`, lo
-pendiente en `deuda.md` y el entorno en `entorno.md`.
+**State only.** Rewritten in full at every session close. Decisions go in `decisions.md`, what is
+pending in `debt.md`, and the environment in `environment.md`.
 
-**Al <fecha>:** <dónde está el proyecto: qué está mergeado, qué corre y dónde>.
+**As of <date>:** <where the project stands: what is merged, what runs and where>.
 
-**Siguiente:**
-1. <la tarea concreta, lista para ejecutar>
+**Next:**
+1. <the concrete task, ready to run>

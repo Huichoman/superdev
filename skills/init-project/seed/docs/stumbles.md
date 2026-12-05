@@ -1,29 +1,28 @@
-# Tropiezos de herramientas
+# Tool stumbles
 
-Errores de herramientas y de stack que ya costaron tiempo una vez, con lo que los resuelve. **Se lee
-antes de empezar, no al tropezar**: antes de una tarea, las secciones de las herramientas que toca;
-antes de subir una rama, las de git y del barrido de secretos. Una hora perdida en un comando es barata
-la primera vez y cara la tercera, y hay tropiezos que no avisan en local.
+Tool and stack errors that already cost time once, with what solves them. **Read before starting, not
+when you trip**: before a task, the sections for the tools it touches; before pushing a branch, the ones
+for git and the secret scan. An hour lost on a command is cheap the first time and expensive the third,
+and some stumbles give no warning locally.
 
-**Cómo se busca:** por el **síntoma literal** —el mensaje de error o lo que se ve en pantalla—. Por eso
-cada entrada empieza por ahí y no por la explicación.
+**How to search:** by the **literal symptom** —the error message or what shows on screen—. That is why
+each entry starts there and not with the explanation.
 
-**Cómo se escribe una entrada:** solo cuando el problema está resuelto y comprobado, bajo su
-herramienta, con tres campos y nada más: síntoma, causa, qué se hace. Sin narrar la sesión en que pasó:
-**cada entrada se lee sola y se puede llevar a otro proyecto**. La skill `registrar-tropiezo` lo hace
-con esta forma.
+**How to write an entry:** only once the problem is solved and verified, under its tool, with three
+fields and nothing else: symptom, cause, fix. Without narrating the session it happened in: **each entry
+reads on its own and can be taken to another project**. The `log-stumble` skill writes it in this shape.
 
-**Qué no va aquí:** decisiones de arquitectura (`docs/adr/`), reglas de negocio (especificación y
-tests) y defectos del código del proyecto, que se arreglan, no se documentan.
+**What does not go here:** architecture decisions (`docs/adr/`), business rules (specification and
+tests), and defects in the project's code, which get fixed, not documented.
 
 ---
 
 <!--
-## <Herramienta>
+## <Tool>
 
-### <El síntoma literal: el mensaje de error o lo que se ve>
+### <The literal symptom: the error message or what you see>
 
-**Causa:** <por qué pasa>.
+**Cause:** <why it happens>.
 
-**Qué se hace:** <el comando o el cambio que lo resuelve, comprobado>.
+**Fix:** <the command or change that solves it, verified>.
 -->

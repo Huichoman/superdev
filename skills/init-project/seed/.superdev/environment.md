@@ -1,7 +1,7 @@
-# Entorno
+# Environment
 
-Cómo se levanta este proyecto en local y lo que tiene de particular esta máquina. Se corrige, no se
-acumula. Los errores de herramientas que valen para cualquier máquina van en `docs/tropiezos.md`.
+How this project runs locally and what is particular about this machine. Corrected, not accumulated.
+Tool errors that apply to any machine go in `docs/stumbles.md`.
 
-- **Levantar:** <comandos>
-- **Verificar:** <el comando de `verificacion` en superdev.json y cuánto tarda>
+- **Run:** <commands>
+- **Verify:** <the `verify` command from superdev.json and how long it takes>

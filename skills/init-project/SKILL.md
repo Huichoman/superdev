@@ -1,68 +1,70 @@
 ---
-name: iniciar-proyecto
-description: Seeds the superdev method into a project, new or existing — AGENTS.md with the method, a CLAUDE.md that imports it, superdev.json with the settings, the memory in .superdev/, docs/tropiezos.md, docs/adr/ and the worktree tool. Detects what is already there, proposes the settings and never overwrites a file without showing the change.
+name: init-project
+description: Seeds the superdev method into a project, new or existing — AGENTS.md with the method, a CLAUDE.md that imports it, superdev.json with the settings, the memory in .superdev/, docs/stumbles.md, docs/adr/ and the worktree tool. Detects what is already there, proposes the settings and never overwrites a file without showing the change.
 disable-model-invocation: true
 ---
 
-Siembras el método en el proyecto actual. Los archivos de partida están en la carpeta `semilla/` de esta
-skill, junto a este `SKILL.md`. **Nada se sobrescribe sin enseñar el cambio y tener el sí**, y nada se
-commitea: al final dices qué quedó y quien lo pidió decide cuándo commitearlo.
+You seed the method into the current project. The starting files are in the `seed/` folder of this skill,
+next to this `SKILL.md`. **Nothing is overwritten without showing the change and getting a yes**, and
+nothing is committed: at the end you say what was left, and whoever asked decides when to commit it.
 
-## 0. Lo que ya hay
+## 0. What is already there
 
-1. ¿Es un repositorio de git? Si no, ofrece `git init` y espera la respuesta.
-2. Mira qué existe ya: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `superdev.json`, `docs/adr/`,
-   `docs/tropiezos.md`, `tools/worktree.mjs`, `.superdev/`, `.gitignore`.
-3. Si `superdev.json` ya existe, el proyecto ya está sembrado: ofrece actualizar solo lo que falte.
+1. Is it a git repository? If not, offer `git init` and wait for the answer.
+2. Look at what already exists: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `superdev.json`, `docs/adr/`,
+   `docs/stumbles.md`, `tools/worktree.mjs`, `.superdev/`, `.gitignore`.
+3. If `superdev.json` already exists, the project is already seeded: offer to update only what is missing.
 
-## 1. Los parámetros
+## 1. The settings
 
-Propón cada valor a partir de lo que encuentres, y pregúntalos **todos en un solo mensaje**, con tu
-propuesta marcada:
+Propose each value from what you find, and ask for **all of them in a single message**, with your proposal
+marked:
 
-| Campo | Cómo proponerlo |
+| Field | How to propose it |
 |---|---|
-| `idioma` | El de los documentos que ya hay; si no hay, pregunta |
-| `agentePrincipal` | El agente que está corriendo esta skill (`claude` o `antigravity`) |
-| `segundaOpinion` | `null` por defecto. Si se enciende, el otro agente: el que no es el principal |
-| `verificacion` | El comando que deja todo en verde: el script `verify`, `check` o `test` del gestor de paquetes, un objetivo de `make`. Si hay varios pasos, encadénalos |
-| `ramaBase` | La rama por defecto del remoto (`git symbolic-ref refs/remotes/origin/HEAD`) o la actual |
-| `prefijoDeTareas` | `null` salvo que el proyecto use ids de tareas |
-| `adr` | `true` salvo que digan lo contrario |
-| `alRetomar` | Comandos rápidos que prueban que el proyecto arranca, para correr al retomar. Vacío si no hay |
-| `worktree.copiar` | Los `.env` y archivos ignorados que el proyecto necesita para correr |
-| `worktree.puertos` | Por archivo `.env`, las variables de puerto que encuentres con su valor actual |
-| `worktree.alCrear` / `alQuitar` | Lo del stack: instalar dependencias; si hay base de datos en Docker, crear y borrar una base por worktree (`{tema}` en su nombre) y aplicar migraciones |
+| `language` | The one used by existing documents; if there are none, ask. It is the language of everything written for people |
+| `mainAgent` | The agent running this skill (`claude` or `antigravity`) |
+| `secondOpinion` | `null` by default. If turned on, the other agent: the one that is not the main one |
+| `secondOpinionModel` | `null` unless a specific model is wanted for the other agent |
+| `verify` | The command that turns everything green: the package manager's `verify`, `check` or `test` script, a `make` target. If there are several steps, chain them |
+| `onResume` | Quick commands that prove the project starts, to run when resuming. Empty if there are none |
+| `baseBranch` | The remote's default branch (`git symbolic-ref refs/remotes/origin/HEAD`) or the current one |
+| `taskPrefix` | `null` unless the project uses task ids |
+| `adr` | `true` unless told otherwise |
+| `worktree.copy` | The `.env` and ignored files the project needs to run |
+| `worktree.ports` | Per `.env` file, the port variables you find with their current value |
+| `worktree.onCreate` / `onRemove` | The stack-specific part: install dependencies; if there is a database in Docker, create and drop one database per worktree (`{topic}` in its name) and apply migrations |
 
-## 2. Copiar la semilla
+## 2. Copying the seed
 
-Para cada archivo de `semilla/`:
+For each file in `seed/`:
 
-- **Si no existe en el proyecto**, se copia. `superdev.json` se escribe con los parámetros del paso 1.
-- **Si existe**, se enseña qué cambiaría y se espera el sí:
-  - `CLAUDE.md` existente: se añade `@AGENTS.md` como primera línea si no está. Lo demás se queda.
-  - `AGENTS.md` existente: el método se añade como sección propia, «Método de trabajo», sin tocar lo
-    que ya tenía. Si las reglas chocan, se enseña el choque y decide quien lo pidió.
-  - `docs/tropiezos.md` o `docs/adr/` existentes: se quedan. Solo se añade lo que falte (la plantilla,
-    ADR-0001 si no hay ningún ADR).
-- `gitignore.fragmento` se añade al `.gitignore` si `.superdev/` no está ignorado.
-- Si `idioma` no es `es`, traduce al idioma elegido los archivos copiados, sin cambiar su estructura ni
-  sus nombres de campo.
+- **If it does not exist in the project**, it is copied. `superdev.json` is written with the settings
+  from step 1.
+- **If it exists**, show what would change and wait for a yes:
+  - Existing `CLAUDE.md`: add `@AGENTS.md` as the first line if it is not there. The rest stays.
+  - Existing `AGENTS.md`: the method is added as its own section, "Working method", without touching what
+    it already had. If the rules clash, show the clash and let whoever asked decide.
+  - Existing `docs/stumbles.md` or `docs/adr/`: they stay. Only what is missing is added (the template,
+    ADR-0001 if there is no ADR at all).
+- `gitignore.fragment` is appended to `.gitignore` if `.superdev/` is not ignored.
+- **If `language` is not `en`, translate the copied files into that language** without changing their
+  structure, file names or field names.
 
-## 3. La memoria
+## 3. The memory
 
-En `.superdev/`, a partir de las plantillas:
+In `.superdev/`, from the templates:
 
-- `estado.md`: el estado de hoy —qué hay en el repositorio, qué se acaba de sembrar— y el siguiente
-  paso.
-- `entorno.md`: los comandos que encontraste para levantar y verificar el proyecto.
-- `decisiones.md`: la primera entrada viva, con los parámetros elegidos y quién los eligió.
-- `deuda.md` y `bitacora.md`: con su forma, sin entradas.
+- `state.md`: today's state —what is in the repository, what was just seeded— and the next step.
+- `environment.md`: the commands you found to run and verify the project.
+- `decisions.md`: the first live entry, with the chosen settings and who chose them.
+- `debt.md` and `log.md`: with their shape, no entries.
 
-## 4. Comprobar y cerrar
+## 4. Check and close
 
-1. Corre `node tools/worktree.mjs lista`: debe contestar «No hay worktrees registrados».
-2. Si `verificacion` tiene comando, córrelo una vez y anota en `entorno.md` cuánto tarda y si pasó.
-3. Di qué archivos se crearon, cuáles se modificaron y qué se dejó igual, y propone el mensaje del
-   commit. **No commitees.**
-4. Recuerda el día a día: `session-resume` al empezar, `session-close` al terminar.
+1. Run `node tools/worktree.mjs list`: it must answer "No worktrees registered."
+2. If `verify` has a command, run it once and record in `environment.md` how long it takes and whether it
+   passed.
+3. Say which files were created, which were modified and what was left as is, and propose the commit
+   message. **Do not commit.**
+4. Recall the day to day: `session-resume` at the start, `session-close` at the end.

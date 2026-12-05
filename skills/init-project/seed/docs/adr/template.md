@@ -1,20 +1,20 @@
-# NNNN. <La decisión, dicha como una frase>
+# NNNN. <The decision, stated as one sentence>
 
-**Estado:** propuesta · **Fecha:** AAAA-MM-DD · **Decide:** <quién>
-<!-- Si sustituye a otro: **Sustituye a:** [NNNN](NNNN-…md) -->
+**Status:** proposed · **Date:** YYYY-MM-DD · **Decided by:** <who>
+<!-- If it supersedes another: **Supersedes:** [NNNN](NNNN-…md) -->
 
-## Contexto
+## Context
 
-<Qué problema hay, qué restricciones obligan y qué pasa si no se decide.>
+<What the problem is, which constraints apply, and what happens if nothing is decided.>
 
-## Decisión
+## Decision
 
-<Qué se hace, con la precisión suficiente para que el código pueda comprobarse contra esto.>
+<What is done, precisely enough that the code can be checked against it.>
 
-## Alternativas descartadas
+## Alternatives discarded
 
-- **<Alternativa>:** <por qué no>.
+- **<Alternative>:** <why not>.
 
-## Consecuencias
+## Consequences
 
-<Qué se gana, qué se paga y qué queda por decidir.>
+<What is gained, what is paid, and what is left to decide.>

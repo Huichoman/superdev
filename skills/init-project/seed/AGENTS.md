@@ -1,149 +1,151 @@
-# Método de trabajo
+# Working method
 
-Este proyecto trabaja con el método **superdev**. Vale igual para cualquier agente de código —Claude
-Code, Antigravity u otro—: las reglas son estas y la memoria vive en archivos del proyecto, no en la de
-ningún agente.
+This project works with the **superdev** method. It applies equally to any coding agent —Claude Code,
+Antigravity or another—: the rules are these, and the memory lives in project files, not in any agent's
+own memory.
 
-**Los parámetros del proyecto están en [`superdev.json`](superdev.json)**: idioma, comando de
-verificación, rama base, prefijo de tareas, si hay ADR, el agente principal y la segunda opinión.
-**Todo lo que escribas para personas —documentos, commits, PR, mensajes— va en el `idioma` de ese
-archivo.** La jerga técnica no se traduce.
+**The project settings are in [`superdev.json`](superdev.json)**: language, verification command, base
+branch, task prefix, whether there are ADRs, the main agent and the second opinion. **Everything you write
+for people —documents, commits, PRs, messages— goes in that file's `language`.** Technical jargon is not
+translated.
 
 ---
 
-## 1. La memoria del proyecto
+## 1. Project memory
 
-**La memoria es `.superdev/`, y solo ella.** Si tu agente tiene una memoria propia, no es la fuente:
-lo que importa entre sesiones se escribe aquí, para que lo lea quien siga, sea el mismo agente u otro.
+**The memory is `.superdev/`, and only that.** If your agent has a memory of its own, it is not the
+source: whatever matters between sessions is written here, so whoever comes next can read it, the same
+agent or another.
 
-| Archivo | Qué guarda | Cómo se escribe |
+| File | What it holds | How it is written |
 |---|---|---|
-| `estado.md` | Dónde está el proyecto ahora y cuál es el siguiente paso | Se reescribe entero en cada cierre. Si pasa de una pantalla, algo se está acumulando |
-| `decisiones.md` | Las decisiones de producto y diseño que todavía condicionan trabajo, con quién y cuándo | Nada se borra: lo ejecutado baja a «Cerradas» con su puntero |
-| `deuda.md` | Lo pendiente, con **su disparador** —el momento en que deja de poder esperar— y **de quién depende** | Lo saldado baja con su puntero |
-| `entorno.md` | Cómo se levanta el proyecto en local y los tropiezos de esta máquina | Se corrige, no se acumula |
-| `bitacora.md` | Una entrada por sesión, la más nueva arriba | La escribe `session-close` |
-| `actividad.log` | Quién trabajó, cuándo y en qué rama | Lo escribe un hook, no se edita |
+| `state.md` | Where the project stands now and what the next step is | Rewritten in full at every close. If it grows past one screen, something is accumulating |
+| `decisions.md` | Product and design decisions that still shape work, with who and when | Nothing is deleted: what was carried out moves to "Closed" with its pointer |
+| `debt.md` | What is pending, with **its trigger** —the moment it can no longer wait— and **who it depends on** | Settled items move down with their pointer |
+| `environment.md` | How the project runs locally and the stumbles specific to this machine | Corrected, not accumulated |
+| `log.md` | One entry per session, newest on top | Written by `session-close` |
+| `activity.log` | Who worked, when and on which branch | Written by a hook, never edited |
 
-`.superdev/` no se versiona: es memoria de trabajo, no documentación del producto.
+`.superdev/` is not versioned: it is working memory, not product documentation.
 
-**No se registra lo que se discute.** Un «creo que sí» queda como «en discusión» y se registra cuando
-quien decide dice que está claro.
+**What is being discussed is not recorded.** An "I think so" stays as "under discussion" and is recorded
+when whoever decides says it is settled.
 
-## 2. Retomar y cerrar
+## 2. Resuming and closing
 
-- **Al empezar, `session-resume`.** Lee la memoria y la contrasta con la realidad —git, el CI, las
-  herramientas—: lo que dice la bitácora es una hipótesis hasta comprobarlo.
-- **Al terminar, `session-close`.** Comprueba, refresca la memoria y deja la entrada de la bitácora
-  lista para quien siga.
+- **At the start, `session-resume`.** It reads the memory and checks it against reality —git, CI, the
+  tools—: what the log says is a hypothesis until checked.
+- **At the end, `session-close`.** It checks, refreshes the memory, and leaves the log entry ready for
+  whoever comes next.
 
-## 3. Antes de empezar una tarea
+## 3. Before starting a task
 
-1. **Lee los tropiezos de las herramientas que vas a tocar** en [`docs/tropiezos.md`](docs/tropiezos.md),
-   antes de empezar y no al tropezar. Antes de subir una rama, los de git y del barrido de secretos.
-2. **La documentación actualizada de cada librería antes de usarla**: la oficial, o una herramienta que
-   la sirva al día. No la que recuerdas. Que algo funcione al ejecutarlo prueba que ese camino sirve,
-   no que sea el camino.
-3. **Lee cómo se hace ya en ese archivo y copia el patrón.** Si hay cinco elementos parecidos, el sexto
-   es idéntico. No uses una función sin abrir antes su definición.
-4. **Una tarea, una rama, un worktree** (§6).
+1. **Read the stumbles for the tools you will touch** in [`docs/stumbles.md`](docs/stumbles.md), before
+   starting and not when you trip. Before pushing a branch, the ones for git and the secret scan.
+2. **Current documentation for every library before using it**: the official one, or a tool that serves
+   it up to date. Not the one you remember. That something works when you run it proves that path works,
+   not that it is the right path.
+3. **Read how it is already done in that file and copy the pattern.** If there are five similar items, the
+   sixth is identical. Do not use a function without opening its definition first.
+4. **One task, one branch, one worktree** (§6).
 
-## 4. Prueba primero
+## 4. Test first
 
-**El test de una regla se ve fallar antes de escribir el código que la cumple.** Se escribe, se corre y
-falla **por la aserción** —no por un error de compilación ni por un import que falta—. Si pasa sin el
-cambio, no prueba nada y se corrige antes de seguir. Después, el cambio mínimo y el verde.
+**The test for a rule is seen failing before the code that satisfies it is written.** It is written, run,
+and fails **on its assertion** —not on a compilation error or a missing import—. If it passes without the
+change, it proves nothing and is fixed before moving on. Then the minimal change and green.
 
-| Situación | Qué evidencia vale |
+| Situation | What evidence counts |
 |---|---|
-| Regla nueva | Test nuevo, rojo por la aserción y después verde |
-| Comportamiento que ya existe y el cambio toca | Test que pruebe que sigue igual, verde antes y después |
-| Código sin tests que hay que cambiar | Primero un test de caracterización que fije lo que hace hoy |
-| Un test que ya fallaba antes de tocar nada | Se dice, y no se cuenta como rojo del cambio |
-| Documentación, configuración, textos y estilos sin comportamiento, acabado visual | Excepción dicha con su razón, verificada de otra manera: leyendo, en el navegador, con el comando que la usa |
+| New rule | New test, red on its assertion and then green |
+| Existing behavior that the change touches | A test proving it stays the same, green before and after |
+| Code without tests that must change | First a characterization test that pins down what it does today |
+| A test that was already failing before touching anything | Say so, and do not count it as the change's red |
+| Documentation, configuration, behavior-free text and styles, visual finish | An exception stated with its reason, verified another way: by reading, in the browser, with the command that uses it |
 
-Y una pregunta en cada cambio con efectos: **si esto falla a la mitad, ¿qué estado deja?** Un registro
-de éxito escrito antes del efecto, o un efecto sin su registro, es un defecto aunque los tests pasen.
+And one question for every change with side effects: **if this fails halfway, what state does it leave?**
+A success record written before the effect, or an effect without its record, is a defect even if the
+tests pass.
 
-## 5. Verificar antes de afirmar
+## 5. Verify before claiming
 
-- **Un cambio se cierra diciendo qué se esperaba y qué se obtuvo**, con la salida que lo respalda.
-  «Debería funcionar» es una hipótesis con tono de resultado.
-- **Se distingue lo comprobado y limpio de lo nunca comprobado.** Lo que no se verificó se dice.
-- **El estado de un servicio externo, de un entorno o de lo que hizo un subagente no se afirma desde la
-  memoria**: se comprueba en la fuente o se dice que no se comprobó.
-- **Tres intentos sin progreso significan que la hipótesis está mal.** Se para, se escribe qué se
-  descartó y qué se aprendió, y se replantea:
+- **A change is closed by stating what was expected and what was obtained**, with the output that backs
+  it. "It should work" is a hypothesis in the tone of a result.
+- **What was checked and clean is kept apart from what was never checked.** What was not verified is said.
+- **The state of an external service, an environment, or what a subagent did is not claimed from
+  memory**: it is checked at the source, or it is said that it was not checked.
+- **Three attempts without progress mean the hypothesis is wrong.** Stop, write down what was ruled out
+  and what was learned, and rethink:
 
-| Si pasa esto | Probablemente |
+| If this happens | Most likely |
 |---|---|
-| Cada hipótesis apunta a un subsistema distinto | No entiendes todavía el flujo: trázalo de punta a punta antes de otra hipótesis |
-| La evidencia se contradice | Estás mirando dos cosas distintas: otro proceso, otra versión, otra caché |
-| Pasa en local y falla en el CI, o al revés | Es el entorno, no el código: versiones, variables, orden, reloj |
-| El arreglo funciona pero tu predicción era otra | No sabes por qué funciona: todavía no está arreglado |
+| Each hypothesis points to a different subsystem | You do not understand the flow yet: trace it end to end before another hypothesis |
+| The evidence contradicts itself | You are looking at two different things: another process, another version, another cache |
+| It passes locally and fails in CI, or the reverse | It is the environment, not the code: versions, variables, order, clock |
+| The fix works but you predicted something else | You do not know why it works: it is not fixed yet |
 
-Una buena hipótesis predice algo que todavía no has mirado. Cambiar cosas al azar hasta que pase no es
-depurar.
+A good hypothesis predicts something you have not looked at yet. Changing things at random until it
+passes is not debugging.
 
-## 6. Git y worktrees
+## 6. Git and worktrees
 
-- **Nada se commitea ni se pushea sin pedirlo.** El trabajo se deja listo; publicarlo es una decisión
-  aparte de quien lo pidió.
-- **Ramas:** `tipo/<id>-<tema>` con el `prefijoDeTareas` de `superdev.json`, o `tipo/<tema>` si no hay.
-  Tipos: `feat`, `fix`, `chore`, `docs`. Salen de `ramaBase` y vuelven a ella por PR.
-- **Un worktree por tarea**, en una carpeta hermana del repositorio: `node tools/worktree.mjs crear
-  <tema>`. Le da sus puertos y copia lo que git no trae. `quitar` solo dice lo que borraría hasta que
-  se le pasa `--confirmar`, y se niega con cambios sin commitear o procesos vivos.
-- **Una rama vive en un solo worktree, y dos agentes nunca trabajan en la misma carpeta a la vez.**
-- **Un secreto de prueba se arma al correr** a partir de partes legibles, nunca como literal con forma
-  de clave: el barrido de secretos no distingue uno de prueba de uno real.
-- **Un PR no está listo hasta ver su CI terminado.** La verificación local no corre todo lo que corre
-  el CI.
+- **Nothing is committed or pushed unless asked.** The work is left ready; publishing it is a separate
+  decision of whoever asked for it.
+- **Branches:** `type/<id>-<topic>` with the `taskPrefix` from `superdev.json`, or `type/<topic>` if there
+  is none. Types: `feat`, `fix`, `chore`, `docs`. They branch off `baseBranch` and return to it by PR.
+- **One worktree per task**, in a sibling folder of the repository: `node tools/worktree.mjs create
+  <topic>`. It gives it its own ports and copies what git does not bring. `remove` only says what it would
+  delete until it gets `--confirm`, and refuses with uncommitted changes or live processes.
+- **A branch lives in a single worktree, and two agents never work in the same folder at the same time.**
+- **A test secret is assembled at run time** from readable parts, never written as a literal shaped like a
+  key: the secret scan cannot tell a test secret from a real one.
+- **A PR is not ready until its CI has finished.** Local verification does not run everything CI runs.
 
-## 7. Decisiones
+## 7. Decisions
 
-- **La prueba para distinguir una regla de negocio de una decisión de arquitectura:** *si cambiaras de
-  lenguaje, de nube y de herramientas, ¿sigue siendo verdad?* Si sí, es una regla de negocio: se
-  especifica con ejemplos y vive en el código con sus tests. Si no, es una decisión de arquitectura.
-- **Si `adr` es `true` en `superdev.json`, las decisiones de arquitectura van en `docs/adr/`.** Un ADR
-  aceptado no se edita: se sustituye por otro que lo dice.
-- **Una regla de negocio se escribe una sola vez.** Dos copias divergen, y una tabla de ejemplos
-  duplicada diverge igual, solo que en silencio.
-- **Un número se escribe en un solo sitio.** En dos, envejece en el segundo.
+- **The test for telling a business rule from an architecture decision:** *if you changed language, cloud
+  and tools, would it still be true?* If yes, it is a business rule: it is specified with examples and
+  lives in the code with its tests. If not, it is an architecture decision.
+- **If `adr` is `true` in `superdev.json`, architecture decisions go in `docs/adr/`.** An accepted ADR is
+  not edited: it is superseded by another one that says so.
+- **A business rule is written only once.** Two copies diverge, and a duplicated table of examples
+  diverges too, only silently.
+- **A number is written in a single place.** In two, it goes stale in the second.
 
-## 8. Delegar
+## 8. Delegating
 
-- **Se delega por una razón, no por tamaño.** Lo que se entiende en unas tres lecturas se hace en línea.
-- **Una tarea con decisiones abiertas no se delega**: se resuelve con quien decide.
-- **El agente `implementador`** recibe una tarea ya especificada y su worktree, y devuelve un reporte de
-  forma fija. **Los revisores** (`revisor-de-redaccion`, `cazador-de-fallos-silenciosos`) son de solo
-  lectura: marcan, no corrigen.
-- **Lo que hace la sesión principal con cada estado del implementador:**
+- **Delegate for a reason, not because of size.** What can be understood in about three reads is done
+  inline.
+- **A task with open decisions is not delegated**: it is resolved with whoever decides.
+- **The `implementer` agent** gets an already-specified task and its worktree, and returns a fixed-format
+  report. **The reviewers** (`prose-reviewer`, `silent-failure-hunter`) are read-only: they flag, they do
+  not fix.
+- **What the main session does with each implementer status:**
 
-| Estado | Qué se hace |
+| Status | What is done |
 |---|---|
-| `terminado` | Se revisa el diff y la evidencia de `.superdev/reportes/` antes de darlo por bueno |
-| `terminado-con-dudas` | Igual, y las dudas se resuelven antes de publicar |
-| `necesita-contexto` | Se le da lo que pide y se relanza |
-| `necesita-decision` | Se lleva la pregunta a quien decide, con su escena; no se decide por él |
-| `bloqueado` | Se diagnostica la causa. Nunca se relanza igual esperando otro resultado |
+| `done` | The diff and the evidence in `.superdev/reports/` are reviewed before accepting it |
+| `done-with-concerns` | The same, and the concerns are resolved before publishing |
+| `needs-context` | It gets what it asks for and is relaunched |
+| `needs-decision` | The question goes to whoever decides, with its scene; it is not decided for them |
+| `blocked` | The cause is diagnosed. It is never relaunched unchanged hoping for another result |
 
-- **A un revisor se le da el material, no tu conclusión.** Si le das la conclusión, te la devuelve
-  confirmada.
-- **Lo que vuelve de un subagente o de otro agente se verifica** antes de darlo por bueno.
-- **La segunda opinión del otro agente** (`segunda-opinion`) solo corre si `superdev.json` la enciende.
+- **A reviewer gets the material, not your conclusion.** If you give it your conclusion, it hands it back
+  confirmed.
+- **What comes back from a subagent or another agent is verified** before being accepted.
+- **The other agent's second opinion** (`second-opinion`) only runs if `superdev.json` turns it on.
 
-## 9. Código
+## 9. Code
 
-- **Un comentario explica por qué, no qué.** El qué lo dice el código; si no lo dice, se arregla el
-  nombre. Un comentario que repite el código empieza a mentir en cuanto el código cambia.
-- **Nada de secretos en el repositorio.** Las credenciales viven en variables de entorno.
+- **A comment explains why, not what.** The what is said by the code; if it is not, fix the name. A
+  comment that repeats the code starts lying as soon as the code changes.
+- **No secrets in the repository.** Credentials live in environment variables.
 
-## 10. Comunicación
+## 10. Communication
 
-- **Una pregunta a quien decide abre con la escena real** —quién hace qué y qué pasa— y termina con tu
-  recomendación. Se recomienda una opción; no se presenta un catálogo.
-- **Se discute antes de redactar** un documento para otros.
-- **Lo que sale a otras personas se escribe en un archivo, se revisa y se envía en un paso aparte.**
-- **Un texto para otros se escribe para ellos**: su vocabulario, su nivel de detalle. Sin remates, sin
-  resumen al final, sin adjetivos de intensidad.
+- **A question to whoever decides opens with the real scene** —who does what, and what happens— and ends
+  with your recommendation. Recommend one option; do not present a catalog.
+- **Discuss before drafting** a document for others.
+- **What goes out to other people is written to a file, reviewed, and sent in a separate step.**
+- **A text for others is written for them**: their vocabulary, their level of detail. No closing
+  flourishes, no summary at the end, no intensity adjectives.

@@ -3,82 +3,82 @@ name: session-close
 description: Closes a work session in a project that uses superdev. Reviews the repository state, checks the method invariants — secrets, CI, verification, accepted ADRs left unedited, unrecorded decisions —, refreshes the memory in .superdev/, records new tool stumbles and leaves the log entry and next step for whoever comes next, the same agent or another.
 ---
 
-Cierre de sesión. Sigue los pasos en orden y escribe en el `idioma` de `superdev.json`. **No commitees
-nada**: si queda trabajo sin commitear, se dice; publicarlo es decisión de quien lo pidió.
+Session close. Follow the steps in order and write in the `language` of `superdev.json`. **Do not commit
+anything**: if uncommitted work remains, say so; publishing it is the decision of whoever asked for it.
 
-## 1. El estado del repositorio
+## 1. Repository state
 
 ```text
 git status --short
 git branch --show-current
-git log --oneline <ramaBase>..HEAD
+git log --oneline <baseBranch>..HEAD
 git worktree list
 ```
 
-## 2. Las comprobaciones
+## 2. Checks
 
-Cada una termina en **limpio**, **hallazgo** o **no se pudo comprobar**, y el resumen final las
-distingue. Lo que no se comprobó no se cuenta como limpio.
+Each one ends as **clean**, **finding**, or **could not be checked**, and the final summary keeps them
+apart. What was not checked does not count as clean.
 
-a) **Secretos.** Si `gitleaks` está disponible, sobre los cambios de la sesión. Si no, busca en el diff
-   cadenas con forma de clave, tokens y contraseñas, y archivos `.env` añadidos. Un hallazgo aquí se
-   arregla antes de cualquier otra cosa.
+a) **Secrets.** If `gitleaks` is available, on the session's changes. If not, look in the diff for strings
+   shaped like keys, tokens and passwords, and for added `.env` files. A finding here gets fixed before
+   anything else.
 
-b) **Archivos sin trackear** que deberían estar ignorados o commiteados.
+b) **Untracked files** that should be ignored or committed.
 
-c) **Ramas locales mergeadas sin borrar** y worktrees cuya rama ya se mergeó.
+c) **Merged local branches not deleted** and worktrees whose branch was already merged.
 
-d) **El CI del último push**, si hay remoto y CI.
+d) **The CI of the latest push**, if there is a remote and CI.
 
-e) **La verificación** de `superdev.json`, si hubo cambios de código desde la última vez que pasó.
+e) **The `verify` command** from `superdev.json`, if code changed since the last time it passed.
 
-f) **Los ADR aceptados no se editan.** Si `adr` es `true`: `git diff <ramaBase>...HEAD --stat --
-   docs/adr/` y, por cada archivo tocado cuyo estado era «aceptada», comprueba que el único cambio sea
-   marcarlo como sustituido.
+f) **Accepted ADRs are not edited.** If `adr` is `true`: `git diff <baseBranch>...HEAD --stat --
+   docs/adr/` and, for each touched file whose status was "accepted", check that the only change is
+   marking it as superseded.
 
-g) **Decisiones sin registrar.** Repasa la sesión: lo que quien decide dijo que está claro y no está en
-   `decisiones.md` ni en un ADR. Lo que solo se discutió no se registra: se anota «en discusión».
+g) **Unrecorded decisions.** Go over the session: what whoever decides said is settled and is not in
+   `decisions.md` or in an ADR. What was only discussed is not recorded: it is noted as "under discussion".
 
-h) **Coherencia.** Los archivos que citan `AGENTS.md`, `estado.md` y `deuda.md` existen; un número
-   escrito en dos sitios dice lo mismo en los dos.
+h) **Consistency.** The files that `AGENTS.md`, `state.md` and `debt.md` cite exist; a number written in
+   two places says the same in both.
 
-## 3. Refrescar la memoria
+## 3. Refreshing the memory
 
-Por cada entrada de `deuda.md` y de `decisiones.md` que la sesión tocó o que menciona algo que cambió,
-elige una salida:
+For each entry of `debt.md` and `decisions.md` that the session touched or that mentions something that
+changed, pick an outcome:
 
-| Salida | Cuándo |
+| Outcome | When |
 |---|---|
-| **Conservar** | Sigue siendo verdad |
-| **Actualizar** | Sigue viva, pero algo cambió: una fecha, un dueño, el disparador |
-| **Consolidar** | Dos entradas dicen lo mismo |
-| **Reemplazar** | La decisión cambió: la vieja baja a «Cerradas» con su puntero a la nueva |
-| **Saldar** | Se resolvió: baja a «Saldada» o «Cerradas» con su puntero |
+| **Keep** | Still true |
+| **Update** | Still live, but something changed: a date, an owner, the trigger |
+| **Consolidate** | Two entries say the same thing |
+| **Replace** | The decision changed: the old one moves to "Closed" with a pointer to the new one |
+| **Settle** | It was resolved: it moves to "Settled" or "Closed" with its pointer |
 
-Que algo no se pueda verificar no lo hace falso, y la antigüedad sola no lo hace obsoleto. Antes de
-dar algo por saldado, comprueba que el problema ya no esté vivo.
+That something cannot be verified does not make it false, and age alone does not make it obsolete. Before
+settling something, check that the problem is no longer alive.
 
-## 4. Tropiezos
+## 4. Stumbles
 
-Si en la sesión un error de herramienta costó tiempo y quedó resuelto y comprobado, regístralo con
-`registrar-tropiezo`. Lo que no quedó resuelto va a `deuda.md`, no a los tropiezos.
+If a tool error cost time during the session and ended solved and verified, record it with `log-stumble`.
+What was not solved goes to `debt.md`, not to the stumbles.
 
-## 5. La bitácora
+## 5. The log
 
-Añade **arriba** de `.superdev/bitacora.md` una entrada con la forma que trae el propio archivo:
-fecha, título, **agente**, rama, estado, entorno, lo hecho con su evidencia, decisiones, descartado,
-**comprobado y limpio** frente a **nunca comprobado**, siguiente paso, riesgos y cabos sueltos.
+Add **at the top** of `.superdev/log.md` an entry in the shape the file itself shows: date, title,
+**agent**, branch, status, environment, what was done with its evidence, decisions, discarded, **checked
+and clean** versus **never checked**, next step, risks and loose ends.
 
-## 6. El estado
+## 6. The state
 
-**Reescribe entero** `.superdev/estado.md`: dónde está el proyecto ahora y el siguiente paso. Si pasa
-de una pantalla, algo se está acumulando: muévelo a `decisiones.md` o a `deuda.md`.
+**Rewrite** `.superdev/state.md` **in full**: where the project stands now and the next step. If it grows
+past one screen, something is accumulating: move it to `decisions.md` or `debt.md`.
 
-## 7. El resumen
+## 7. The summary
 
-A quien pidió el cierre, breve:
+To whoever asked for the close, briefly:
 
-- **Qué se hizo**, en dos o tres viñetas.
-- **Comprobado y limpio** y **no se pudo comprobar**, por separado.
-- **Lo que queda sin commitear**, si queda.
-- **El siguiente paso.**
+- **What was done**, in two or three bullets.
+- **Checked and clean** and **could not be checked**, kept apart.
+- **What remains uncommitted**, if anything.
+- **The next step.**

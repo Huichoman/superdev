@@ -3,81 +3,82 @@ name: session-resume
 description: Resumes a work session in a project that uses superdev. Reads the log and the memory in .superdev/, checks them against the real state of the repository, CI and local tools, and gives a fixed-format briefing ready to start. Works the same if the previous session was run by another agent.
 ---
 
-Briefing de reanudación. Sigue los pasos en orden y escribe en el `idioma` de `superdev.json`.
+Resume briefing. Follow the steps in order and write in the `language` of `superdev.json`.
 
-**Lo guardado es una hipótesis hasta comprobarlo.** La bitácora la escribió quien cerró la sesión
-anterior —tú u otro agente—, y desde entonces pudieron pasar cosas: un merge en GitHub, un CI que se
-puso en rojo, una rama que se borró.
+**What was saved is a hypothesis until checked.** The log was written by whoever closed the previous
+session —you or another agent—, and things may have happened since: a merge on GitHub, a CI run that went
+red, a branch that was deleted.
 
-## 1. Lo guardado
+## 1. What was saved
 
-Lee, de `.superdev/`:
+Read, from `.superdev/`:
 
-- la **última entrada** de `bitacora.md`, con su agente y su rama;
-- `estado.md` y `deuda.md` enteros;
-- las **últimas líneas** de `actividad.log`.
+- the **latest entry** of `log.md`, with its agent and branch;
+- `state.md` and `debt.md` in full;
+- the **last lines** of `activity.log`.
 
-Si `.superdev/` no existe, el proyecto no está sembrado: dilo y ofrece `iniciar-proyecto`.
+If `.superdev/` does not exist, the project is not seeded: say so and offer `init-project`.
 
-**Si `actividad.log` tiene actividad posterior a la última entrada de la bitácora**, la sesión anterior
-no cerró. El briefing lo dice, y lo que se pueda se reconstruye del paso 2.
+**If `activity.log` shows activity after the latest log entry**, the previous session did not close. The
+briefing says so, and whatever can be reconstructed comes from step 2.
 
-## 2. La realidad del repositorio
+## 2. The repository's reality
 
 ```text
 git fetch origin --prune
 git branch --show-current
 git status --short
 git log --oneline -5
-git branch --merged <ramaBase>
+git branch --merged <baseBranch>
 git worktree list
-node tools/worktree.mjs lista
+node tools/worktree.mjs list
 ```
 
-Contrasta con lo guardado:
+Check against what was saved:
 
-- ¿El historial refleja lo que la bitácora daba por hecho? Si quedó un PR abierto, **comprueba si se
-  mergeó** en lugar de suponerlo.
-- ¿La `ramaBase` local está al día con el remoto?
-- ¿Hay cambios sin commitear que la bitácora no menciona?
-- ¿Estás en la rama que la bitácora esperaba?
-- **Ramas locales ya mergeadas y sin borrar**, y **worktrees registrados cuya rama ya se mergeó**:
-  nómbralos y ofrece quitarlos.
+- Does the history reflect what the log took for granted? If a PR was left open, **check whether it was
+  merged** instead of assuming it.
+- Is the local `baseBranch` up to date with the remote?
+- Are there uncommitted changes the log does not mention?
+- Are you on the branch the log expected?
+- **Local branches already merged and not deleted**, and **registered worktrees whose branch was already
+  merged**: name them and offer to remove them.
 
-## 3. El CI
+## 3. CI
 
-Si el remoto es GitHub y `gh` está disponible: `gh run list --limit 3`. Si el proyecto no tiene CI,
-una línea y sigue.
+If the remote is GitHub and `gh` is available: `gh run list --limit 3`. If the project has no CI, one line
+and move on.
 
-**Si el último run está en rojo, es el primer punto del briefing** y el siguiente paso: se arregla
-antes de abrir trabajo nuevo.
+**If the latest run is red, it is the first point of the briefing** and the next step: it gets fixed before
+opening new work.
 
-## 4. Las herramientas
+## 4. Tools
 
-Comprueba lo que hace falta para trabajar hoy: el runtime con su versión fijada (`.nvmrc`,
-`.tool-versions`, `engines`), el gestor de paquetes, `gh`, Docker si el proyecto lo usa. Si
-`superdev.json` tiene `alRetomar`, corre esos comandos: son la prueba mínima de que el proyecto arranca.
+Check what is needed to work today: the runtime with its pinned version (`.nvmrc`, `.tool-versions`,
+`engines`), the package manager, `gh`, Docker if the project uses it. If `superdev.json` has `onResume`,
+run those commands: they are the minimal proof that the project starts.
 
-No corras la verificación completa aquí salvo que te lo pidan: cuesta tiempo y el CI ya la corrió.
+Do not run the full verification here unless asked: it takes time and CI already ran it.
 
-## 5. Los pendientes
+## 5. Pending items
 
-De `deuda.md` y de los «Riesgos y cabos sueltos» de la última entrada de la bitácora. **Comprueba los
-que sean comprobables** antes de repetirlos: un PR que ya se mergeó o una rama que ya no existe no son
-pendientes. Lo que depende de otra persona se nombra mientras siga abierto, con su disparador.
+From `debt.md` and from the "Risks and loose ends" of the latest log entry. **Check the ones that can be
+checked** before repeating them: a PR that was already merged or a branch that no longer exists is not
+pending. Whatever depends on another person is named while it stays open, with its trigger.
 
-## 6. El briefing
+## 6. The briefing
 
-Exactamente estas secciones, en este orden:
+Exactly these sections, in this order:
 
-**Estado actual:** una frase que combine lo guardado con lo que dicen git, el CI y las herramientas.
+**Current state:** one sentence combining what was saved with what git, CI and the tools say.
 
-**Sesión anterior:** quién la hizo (agente) y dos o tres viñetas de lo que hizo.
+**Previous session:** who ran it (agent) and two or three bullets on what it did.
 
-**Discrepancias:** lo que no cuadra entre lo guardado y la realidad. **Omítela si todo coincide.**
+**Discrepancies:** what does not match between what was saved and reality. **Omit it if everything
+matches.**
 
-**Entorno:** una línea: listo para trabajar o qué falta.
+**Environment:** one line: ready to work, or what is missing.
 
-**Siguiente paso:** la tarea concreta, lista para ejecutar. Si el CI está en rojo, es esa.
+**Next step:** the concrete task, ready to run. If CI is red, it is that.
 
-Breve: se lee en menos de treinta segundos.
+Short: it reads in under thirty seconds.

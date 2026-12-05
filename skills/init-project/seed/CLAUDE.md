@@ -1,3 +1,3 @@
 @AGENTS.md
 
-<!-- Lo de abajo es solo para Claude Code. El método común está en AGENTS.md. -->
+<!-- What follows is for Claude Code only. The shared method lives in AGENTS.md. -->
