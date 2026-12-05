@@ -2,12 +2,16 @@
   "idioma": "es",
   "agentePrincipal": "claude",
   "segundaOpinion": null,
+  "segundaOpinionModelo": null,
   "verificacion": null,
+  "alRetomar": [],
   "ramaBase": "main",
   "prefijoDeTareas": null,
   "adr": true,
   "worktree": {
-    "copiar": [".env"],
+    "copiar": [
+      ".env"
+    ],
     "puertos": {},
     "pasoDePuertos": 10,
     "alCrear": [],

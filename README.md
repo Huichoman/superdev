@@ -62,8 +62,10 @@ Las reglas completas viven en el `AGENTS.md` que siembra `iniciar-proyecto`.
 |---|---|
 | `idioma` | Idioma de lo que el agente escribe: documentos, commits, mensajes |
 | `agentePrincipal` | `claude` o `antigravity` |
-| `segundaOpinion` | El otro agente, o `null` para apagarla |
+| `segundaOpinion` | El otro agente (`claude` o `antigravity`), o `null` para apagarla. Apagada por defecto: mandar código a otro proveedor lo decide el dueño del proyecto |
+| `segundaOpinionModelo` | El modelo que usa el otro agente, o `null` para el suyo por defecto |
 | `verificacion` | El comando que deja todo en verde (build, lint, tests) |
+| `alRetomar` | Comandos rápidos que prueban que el proyecto arranca, para correr al retomar |
 | `ramaBase` | La rama de la que salen y a la que vuelven las ramas de trabajo |
 | `prefijoDeTareas` | Cómo se nombra una tarea en ramas y commits, o `null` |
 | `adr` | Si el proyecto registra decisiones como ADR |
