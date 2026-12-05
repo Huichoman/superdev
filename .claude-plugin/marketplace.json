@@ -1,0 +1,13 @@
+{
+  "name": "superdev",
+  "owner": {
+    "name": "José Luis Santiago"
+  },
+  "plugins": [
+    {
+      "name": "superdev",
+      "source": "./",
+      "description": "Un flujo de trabajo con agentes de código: sesiones con evidencia, memoria en archivos, worktrees, prueba primero y revisores."
+    }
+  ]
+}

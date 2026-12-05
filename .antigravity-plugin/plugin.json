@@ -1,0 +1,8 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "superdev",
+  "displayName": "superdev",
+  "description": "Un flujo de trabajo con agentes de código: sesiones que se retoman y se cierran con evidencia, memoria del proyecto en archivos, worktrees por tarea, prueba primero, revisores de solo lectura y segunda opinión de otro agente.",
+  "version": "0.1.0",
+  "license": "MIT"
+}
