@@ -1,28 +1,31 @@
 # superdev
 
-Un flujo de trabajo para programar con agentes de código, empaquetado como plugin para **Claude Code** y
-para **Antigravity** (`agy`). Es el mismo método con cualquiera de los dos: puedes trabajar hoy en la
-mañana con uno y en la tarde con el otro, y el segundo retoma donde el primero se quedó.
+A workflow for programming with coding agents, packaged as a plugin for **Claude Code** and for
+**Antigravity** (`agy`). It is the same method with either one: you can work with one agent in the
+morning and the other in the afternoon, and the second picks up where the first left off.
 
-El nombre resume las dos ideas del método: el trabajo pasa de una sesión a la siguiente como un
-**relevo**, y nada se da por hecho sin **evidencia**.
+The name sums up the method's two ideas: work passes from one session to the next like a **relay**, and
+nothing is taken as done without **evidence**.
 
-## Qué trae
+> The method itself —`AGENTS.md`, the skills and the agents— is written in Spanish. What the agent writes
+> for people (documents, commits, PRs, messages) follows the `idioma` (language) setting of each project.
 
-| Pieza | Qué hace |
+## What's included
+
+| Piece | What it does |
 |---|---|
-| `/superdev:iniciar-proyecto` | Siembra un proyecto: `AGENTS.md` con el método, `CLAUDE.md` que lo importa, `superdev.json` con los parámetros, la memoria en `.superdev/`, `docs/tropiezos.md`, `docs/adr/` y la herramienta de worktrees |
-| `/superdev:session-resume` | Retoma: lee la bitácora y la memoria, las contrasta con git, el CI y las herramientas, y da un briefing de forma fija |
-| `/superdev:session-close` | Cierra: comprobaciones, refresco de la memoria, entrada de la bitácora y siguiente paso |
-| `/superdev:registrar-tropiezo` | Escribe un error de herramienta ya resuelto, buscable por su síntoma literal |
-| `/superdev:revision-de-adr` | Revisa un ADR contra el código y lo ya decidido antes de pedir su aprobación |
-| `/superdev:segunda-opinion` | Pide al otro agente una revisión a ciegas de un cambio, o que intente romperlo con tests |
-| Agente `implementador` | Implementa una tarea ya especificada en su worktree, prueba primero, y reporta con forma fija |
-| Agente `revisor-de-redaccion` | Marca las muletillas de texto generado en lo que va a leer otra persona |
-| Agente `cazador-de-fallos-silenciosos` | Busca errores que se tragan o que dejan un registro falso |
-| Hooks | Piden confirmación antes de commitear o pushear, y anotan quién trabajó, cuándo y en qué rama |
+| `/superdev:iniciar-proyecto` | Seeds a project: `AGENTS.md` with the method, a `CLAUDE.md` that imports it, `superdev.json` with the settings, the memory in `.superdev/`, `docs/tropiezos.md`, `docs/adr/` and the worktree tool |
+| `/superdev:session-resume` | Resumes: reads the log and the memory, checks them against git, CI and the local tools, and gives a fixed-format briefing |
+| `/superdev:session-close` | Closes: checks, memory refresh, log entry and next step |
+| `/superdev:registrar-tropiezo` | Records a tool error that has already been solved, searchable by its literal symptom |
+| `/superdev:revision-de-adr` | Reviews an ADR against the code and past decisions before asking for its approval |
+| `/superdev:segunda-opinion` | Asks the other agent for a blind review of a change, or to try to break it with tests |
+| `implementador` agent | Implements an already-specified task in its own worktree, test first, and reports in a fixed format |
+| `revisor-de-redaccion` agent | Flags the tics of generated text in anything another person will read |
+| `cazador-de-fallos-silenciosos` agent | Hunts for errors that get swallowed or leave a false record |
+| Hooks | Ask for confirmation before committing or pushing, and log who worked, when and on which branch |
 
-## Instalación
+## Installation
 
 ### Claude Code
 
@@ -31,7 +34,8 @@ El nombre resume las dos ideas del método: el trabajo pasa de una sesión a la 
 /plugin install superdev@superdev --scope local
 ```
 
-`--scope local` lo activa solo en el proyecto donde lo instalas. Para tenerlo en todos, `--scope user`.
+`--scope local` enables it only in the project where you install it. To have it everywhere, use
+`--scope user`.
 
 ### Antigravity
 
@@ -39,38 +43,39 @@ El nombre resume las dos ideas del método: el trabajo pasa de una sesión a la 
 agy plugin install https://github.com/Huichoman/superdev
 ```
 
-### Después, en cada proyecto
+### Then, in each project
 
 ```text
 /superdev:iniciar-proyecto
 ```
 
-## El día a día
+## Day to day
 
-1. Al empezar, `session-resume`. El briefing dice qué quedó, qué no cuadra y cuál es el siguiente paso.
-2. Cada tarea en su worktree: `node tools/worktree.mjs crear <tema>`.
-3. Prueba primero: el test se ve fallar por la aserción antes de escribir el código.
-4. Al terminar, `session-close`. Deja la bitácora lista para quien siga, sea el mismo agente u otro.
+1. At the start, `session-resume`. The briefing says what was left, what doesn't add up and what the next
+   step is.
+2. Each task in its own worktree: `node tools/worktree.mjs crear <topic>`.
+3. Test first: the test is seen failing on its assertion before the code is written.
+4. At the end, `session-close`. It leaves the log ready for whoever comes next, the same agent or another.
 
-Las reglas completas viven en el `AGENTS.md` que siembra `iniciar-proyecto`.
+The full rules live in the `AGENTS.md` that `iniciar-proyecto` seeds.
 
-## Parámetros
+## Settings
 
-`superdev.json`, en la raíz de cada proyecto:
+`superdev.json`, at the root of each project:
 
-| Campo | Para qué |
+| Field | Purpose |
 |---|---|
-| `idioma` | Idioma de lo que el agente escribe: documentos, commits, mensajes |
-| `agentePrincipal` | `claude` o `antigravity` |
-| `segundaOpinion` | El otro agente (`claude` o `antigravity`), o `null` para apagarla. Apagada por defecto: mandar código a otro proveedor lo decide el dueño del proyecto |
-| `segundaOpinionModelo` | El modelo que usa el otro agente, o `null` para el suyo por defecto |
-| `verificacion` | El comando que deja todo en verde (build, lint, tests) |
-| `alRetomar` | Comandos rápidos que prueban que el proyecto arranca, para correr al retomar |
-| `ramaBase` | La rama de la que salen y a la que vuelven las ramas de trabajo |
-| `prefijoDeTareas` | Cómo se nombra una tarea en ramas y commits, o `null` |
-| `adr` | Si el proyecto registra decisiones como ADR |
-| `worktree` | Archivos que copiar, puertos y comandos al crear y quitar un worktree |
+| `idioma` | Language of what the agent writes: documents, commits, messages |
+| `agentePrincipal` | `claude` or `antigravity` |
+| `segundaOpinion` | The other agent (`claude` or `antigravity`), or `null` to turn it off. Off by default: sending code to another provider is the project owner's decision |
+| `segundaOpinionModelo` | The model the other agent uses, or `null` for its default |
+| `verificacion` | The command that turns everything green (build, lint, tests) |
+| `alRetomar` | Quick commands that prove the project starts, run when resuming |
+| `ramaBase` | The branch that work branches come from and go back to |
+| `prefijoDeTareas` | How a task is named in branches and commits, or `null` |
+| `adr` | Whether the project records decisions as ADRs |
+| `worktree` | Files to copy, ports, and commands to run when creating and removing a worktree |
 
-## Licencia
+## License
 
-MIT. Las ideas que se tomaron de otros proyectos están en [CREDITOS.md](CREDITOS.md).
+MIT. The ideas taken from other projects are listed in [CREDITOS.md](CREDITOS.md).
