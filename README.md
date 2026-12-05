@@ -59,6 +59,16 @@ agy plugin install https://github.com/Huichoman/superdev
 
 The full rules live in the `AGENTS.md` that `init-project` seeds.
 
+### What the hooks look like
+
+- **Before `git commit` or `git push`** you get a regular permission dialog whose reason starts with
+  `superdev:`. It appears even in auto mode and even if your settings already allow those commands. **The
+  agent does not see this dialog**: only you do, so it cannot tell you whether you were asked.
+- **When a turn ends**, a line with the time, the agent and the branch is appended to
+  `.superdev/activity.log` (at most one every 30 minutes for the same agent and branch).
+- **At session start** (Claude Code), the agent is reminded that the project memory lives in `.superdev/`.
+- In headless mode (`claude -p`, `agy -p`) there is nobody to ask, so a commit or push is refused.
+
 ## Settings
 
 `superdev.json`, at the root of each project:
