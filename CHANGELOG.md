@@ -12,6 +12,22 @@ Two things are versioned separately:
 - **The worktree tool** — `node tools/worktree.mjs --version`. The tool is not edited per project, so it
   is replaced with the plugin's copy after showing the diff.
 
+## 1.0.1 — 2026-12-05
+
+Method 1.0.1 · worktree tool 1.0.0 (unchanged).
+
+**To upgrade a project on method 1.0.0:** in `AGENTS.md` §6 (Git and worktrees), right after the bullet
+"Nothing is committed or pushed unless asked", add two bullets, translated into the project's language:
+
+- Before `git commit` and `git push`, the superdev hook asks the person to confirm, in a dialog only they
+  see. The agent does not see it and gets no output from it: a commit that went through was approved. Do
+  not report the confirmation as missing; if in doubt, ask the person.
+- Commands that depend on each other run one after another, never in parallel: `git push` only after
+  `git commit` has finished.
+
+Then change the first line to `<!-- superdev-method: 1.0.1 -->`. If `.superdev/debt.md` has an item about
+the confirmation hook "not asking", it came from the agent not seeing the dialog: settle it.
+
 ## 1.0.0 — 2026-12-05
 
 Method 1.0.0 · worktree tool 1.0.0. The first version with English names. Projects seeded before it have
