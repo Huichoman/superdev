@@ -78,4 +78,4 @@ The full rules live in the `AGENTS.md` that `iniciar-proyecto` seeds.
 
 ## License
 
-MIT. The ideas taken from other projects are listed in [CREDITOS.md](CREDITOS.md).
+MIT. The ideas taken from other projects are listed in [CREDITS.md](CREDITS.md).
