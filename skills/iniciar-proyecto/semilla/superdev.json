@@ -1,0 +1,16 @@
+{
+  "idioma": "es",
+  "agentePrincipal": "claude",
+  "segundaOpinion": null,
+  "verificacion": null,
+  "ramaBase": "main",
+  "prefijoDeTareas": null,
+  "adr": true,
+  "worktree": {
+    "copiar": [".env"],
+    "puertos": {},
+    "pasoDePuertos": 10,
+    "alCrear": [],
+    "alQuitar": []
+  }
+}
