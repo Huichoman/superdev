@@ -1,5 +1,5 @@
 {
-  "description": "superdev: confirma antes de commitear o pushear, anota la actividad y recuerda dónde está la memoria del proyecto.",
+  "description": "superdev: asks before committing or pushing, logs activity, and reminds where the project memory is.",
   "hooks": {
     "PreToolUse": [
       {

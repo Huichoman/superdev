@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * El hook de superdev, uno solo para Claude Code y para Antigravity. Lee el evento por stdin, sabe de
- * qué agente viene por la forma de sus campos y contesta en el formato de ese agente.
+ * The superdev hook, a single one for Claude Code and for Antigravity. It reads the event from stdin,
+ * tells which agent it comes from by the shape of its fields, and answers in that agent's format.
  *
- * - **PreToolUse** sobre un comando de shell: si el comando commitea o pushea, pide confirmación. Es la
- *   regla «nada se commitea ni se pushea sin pedirlo» hecha mecánica: un recordatorio que el agente no
- *   puede olvidar, no una barrera de seguridad.
- * - **Stop**: anota en `.superdev/actividad.log` quién trabajó, cuándo y en qué rama, para que la
- *   siguiente sesión sepa de dónde viene aunque nadie haya cerrado.
- * - **SessionStart** (solo Claude Code): recuerda que la memoria del proyecto está en `.superdev/`.
+ * - **PreToolUse** on a shell command: if the command commits or pushes, it asks for confirmation. It
+ *   is the rule "nothing is committed or pushed unless asked" made mechanical: a reminder the agent
+ *   cannot forget, not a security barrier.
+ * - **Stop**: logs to `.superdev/activity.log` who worked, when and on which branch, so the next
+ *   session knows where things stand even if nobody closed.
+ * - **SessionStart** (Claude Code only): reminds that the project memory is in `.superdev/`.
  *
- * Nunca rompe la sesión: ante cualquier error termina con 0 y sin opinión. En los dos agentes un hook
- * que no decide deja pasar la acción, así que fallar aquí equivale a no tener el hook, no a bloquear.
+ * It never breaks the session: on any error it exits 0 with no opinion. In both agents a hook that
+ * does not decide lets the action through, so failing here equals not having the hook, not blocking.
  */
 
 import { execFileSync } from "node:child_process";
@@ -19,137 +19,134 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const MINUTOS_SIN_REPETIR = 30;
-const MOTIVO_DE_GIT =
-  "superdev: commitear o pushear se hace solo cuando se pidió. Confirma si esta vez sí se pidió.";
+const MINUTES_WITHOUT_REPEATING = 30;
+const GIT_REASON = "superdev: committing or pushing happens only when it was asked for. Confirm whether it was asked for this time.";
 
-export function normalizar(entrada) {
-  if (typeof entrada?.hook_event_name === "string") {
+export function normalize(input) {
+  if (typeof input?.hook_event_name === "string") {
     return {
-      agente: "claude",
-      evento: entrada.hook_event_name,
-      herramienta: entrada.tool_name ?? null,
-      comando: entrada.tool_input?.command ?? null,
-      cwd: entrada.cwd ?? null,
+      agent: "claude",
+      event: input.hook_event_name,
+      tool: input.tool_name ?? null,
+      command: input.tool_input?.command ?? null,
+      cwd: input.cwd ?? null,
     };
   }
-  if (typeof entrada?.hookEventName === "string") {
-    const argumentos = entrada.toolCall?.args ?? {};
+  if (typeof input?.hookEventName === "string") {
+    const args = input.toolCall?.args ?? {};
     return {
-      agente: "antigravity",
-      evento: entrada.hookEventName,
-      herramienta: entrada.toolCall?.name ?? null,
-      comando: argumentos.command ?? argumentos.CommandLine ?? argumentos.commandLine ?? null,
-      cwd: entrada.cwd ?? entrada.workspacePaths?.[0] ?? null,
+      agent: "antigravity",
+      event: input.hookEventName,
+      tool: input.toolCall?.name ?? null,
+      command: args.command ?? args.CommandLine ?? args.commandLine ?? null,
+      cwd: input.cwd ?? input.workspacePaths?.[0] ?? null,
     };
   }
   return null;
 }
 
-export function esComandoDeShell(agente, herramienta) {
-  if (agente === "claude") return herramienta === "Bash" || herramienta === "PowerShell";
-  if (agente === "antigravity") return herramienta === "run_command";
+export function isShellCommand(agent, tool) {
+  if (agent === "claude") return tool === "Bash" || tool === "PowerShell";
+  if (agent === "antigravity") return tool === "run_command";
   return false;
 }
 
-/** Opciones de git que llevan su valor en el token siguiente: `git -C <ruta> commit`. */
-const OPCIONES_CON_VALOR = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace"]);
+/** git options that take their value in the next token: `git -C <path> commit`. */
+const OPTIONS_WITH_VALUE = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace"]);
 
-export function publicaEnGit(comando) {
-  for (const segmento of comando.split(/&&|\|\||;|\||\n/)) {
-    const tokens = segmento.match(/"[^"]*"|'[^']*'|\S+/g) ?? [];
+export function publishesToGit(command) {
+  for (const segment of command.split(/&&|\|\||;|\||\n/)) {
+    const tokens = segment.match(/"[^"]*"|'[^']*'|\S+/g) ?? [];
     let i = 0;
     while (i < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[i])) i++;
     if (tokens[i] !== "git") continue;
     i++;
     while (i < tokens.length && tokens[i].startsWith("-")) {
-      i += OPCIONES_CON_VALOR.has(tokens[i]) ? 2 : 1;
+      i += OPTIONS_WITH_VALUE.has(tokens[i]) ? 2 : 1;
     }
     if (tokens[i] === "commit" || tokens[i] === "push") return true;
   }
   return false;
 }
 
-export function respuesta(agente, evento, { pedir = false, motivo = MOTIVO_DE_GIT, contexto } = {}) {
-  if (agente === "claude") {
-    if (evento === "PreToolUse" && pedir) {
-      return {
-        hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: motivo },
-      };
+export function response(agent, event, { ask = false, reason = GIT_REASON, context } = {}) {
+  if (agent === "claude") {
+    if (event === "PreToolUse" && ask) {
+      return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: reason } };
     }
-    if (evento === "SessionStart" && contexto) {
-      return { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: contexto } };
+    if (event === "SessionStart" && context) {
+      return { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context } };
     }
     return null;
   }
-  if (agente === "antigravity") {
-    if (evento === "PreToolUse" && pedir) return { decision: "ask", reason: motivo };
+  if (agent === "antigravity") {
+    if (event === "PreToolUse" && ask) return { decision: "ask", reason };
     return {};
   }
   return null;
 }
 
-export function lineaDeActividad({ fecha, agente, rama }) {
-  return `${fecha.toISOString()}\t${agente}\t${rama}`;
+export function activityLine({ date, agent, branch }) {
+  return `${date.toISOString()}\t${agent}\t${branch}`;
 }
 
-export function debeAnotar(ultimaLinea, { agente, rama, fecha }) {
-  if (!ultimaLinea) return true;
-  const [cuando, agenteAnterior, ramaAnterior] = ultimaLinea.split("\t");
-  if (agenteAnterior !== agente || ramaAnterior !== rama) return true;
-  return fecha.getTime() - new Date(cuando).getTime() >= MINUTOS_SIN_REPETIR * 60_000;
+export function shouldLog(lastLine, { agent, branch, date }) {
+  if (!lastLine) return true;
+  const [when, previousAgent, previousBranch] = lastLine.split("\t");
+  if (previousAgent !== agent || previousBranch !== branch) return true;
+  return date.getTime() - new Date(when).getTime() >= MINUTES_WITHOUT_REPEATING * 60_000;
 }
 
-// ── Lo que toca el disco y git ────────────────────────────────────────────────────────────────────
+// ── What touches the disk and git ─────────────────────────────────────────────────────────────────
 
-function raizDelRepositorio(cwd) {
+function repositoryRoot(cwd) {
   return execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 }
 
-/** `symbolic-ref` funciona en un repositorio sin commits, donde `rev-parse --abbrev-ref` falla. */
-function ramaActual(cwd) {
-  const opciones = { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] };
+/** `symbolic-ref` works in a repository with no commits, where `rev-parse --abbrev-ref` fails. */
+function currentBranch(cwd) {
+  const options = { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] };
   try {
-    return execFileSync("git", ["symbolic-ref", "--short", "HEAD"], opciones).trim();
+    return execFileSync("git", ["symbolic-ref", "--short", "HEAD"], options).trim();
   } catch {
-    return `sin-rama@${execFileSync("git", ["rev-parse", "--short", "HEAD"], opciones).trim()}`;
+    return `detached@${execFileSync("git", ["rev-parse", "--short", "HEAD"], options).trim()}`;
   }
 }
 
-/** Si el proyecto no usa superdev (no tiene `.superdev/`), el hook no hace nada. */
-function carpetaDeMemoria(cwd) {
-  const carpeta = join(raizDelRepositorio(cwd), ".superdev");
-  return existsSync(carpeta) ? carpeta : null;
+/** If the project does not use superdev (it has no `.superdev/`), the hook does nothing. */
+function memoryDir(cwd) {
+  const dir = join(repositoryRoot(cwd), ".superdev");
+  return existsSync(dir) ? dir : null;
 }
 
-function anotarActividad(evento) {
-  const memoria = carpetaDeMemoria(evento.cwd);
-  if (memoria === null) return;
-  const archivo = join(memoria, "actividad.log");
-  const nueva = { fecha: new Date(), agente: evento.agente, rama: ramaActual(evento.cwd) };
-  const ultima = existsSync(archivo) ? readFileSync(archivo, "utf8").trimEnd().split("\n").at(-1) : undefined;
-  if (debeAnotar(ultima, nueva)) appendFileSync(archivo, `${lineaDeActividad(nueva)}\n`);
+function logActivity(event) {
+  const memory = memoryDir(event.cwd);
+  if (memory === null) return;
+  const file = join(memory, "activity.log");
+  const entry = { date: new Date(), agent: event.agent, branch: currentBranch(event.cwd) };
+  const last = existsSync(file) ? readFileSync(file, "utf8").trimEnd().split("\n").at(-1) : undefined;
+  if (shouldLog(last, entry)) appendFileSync(file, `${activityLine(entry)}\n`);
 }
 
-function decidir(evento) {
-  if (evento.evento === "PreToolUse" && esComandoDeShell(evento.agente, evento.herramienta) && evento.comando) {
-    return respuesta(evento.agente, "PreToolUse", { pedir: publicaEnGit(evento.comando) });
+function decide(event) {
+  if (event.event === "PreToolUse" && isShellCommand(event.agent, event.tool) && event.command) {
+    return response(event.agent, "PreToolUse", { ask: publishesToGit(event.command) });
   }
-  if (evento.evento === "Stop") {
-    anotarActividad(evento);
-    return respuesta(evento.agente, "Stop");
+  if (event.event === "Stop") {
+    logActivity(event);
+    return response(event.agent, "Stop");
   }
-  if (evento.evento === "SessionStart" && carpetaDeMemoria(evento.cwd) !== null) {
-    return respuesta(evento.agente, "SessionStart", {
-      contexto:
-        "Este proyecto usa superdev: el método está en AGENTS.md y la memoria del proyecto en .superdev/ " +
-        "(estado, decisiones, deuda, entorno y bitácora). La sesión se retoma con la skill session-resume.",
+  if (event.event === "SessionStart" && memoryDir(event.cwd) !== null) {
+    return response(event.agent, "SessionStart", {
+      context:
+        "This project uses superdev: the method is in AGENTS.md and the project memory in .superdev/ " +
+        "(state, decisions, debt, environment and log). The session is resumed with the session-resume skill.",
     });
   }
-  return respuesta(evento.agente, evento.evento);
+  return response(event.agent, event.event);
 }
 
-function leerStdin() {
+function readStdin() {
   try {
     return readFileSync(0, "utf8");
   } catch {
@@ -158,14 +155,14 @@ function leerStdin() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  let agente = null;
+  let agent = null;
   try {
-    const evento = normalizar(JSON.parse(leerStdin() || "{}"));
-    agente = evento?.agente ?? null;
-    const salida = evento === null ? null : decidir({ ...evento, cwd: evento.cwd ?? process.cwd() });
-    if (salida !== null) process.stdout.write(JSON.stringify(salida));
+    const event = normalize(JSON.parse(readStdin() || "{}"));
+    agent = event?.agent ?? null;
+    const output = event === null ? null : decide({ ...event, cwd: event.cwd ?? process.cwd() });
+    if (output !== null) process.stdout.write(JSON.stringify(output));
   } catch {
-    if (agente === "antigravity") process.stdout.write("{}");
+    if (agent === "antigravity") process.stdout.write("{}");
   }
   process.exitCode = 0;
 }

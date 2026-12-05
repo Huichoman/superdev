@@ -3,85 +3,85 @@ import assert from "node:assert/strict";
 import { join, dirname } from "node:path";
 
 import {
-  nombreDeRama,
-  carpetaDelWorktree,
-  siguienteBloque,
-  puertosDelBloque,
-  conVariables,
-  sustituir,
-  impedimentosDeQuitar,
-  esWorktreeAnidado,
-} from "../skills/iniciar-proyecto/semilla/tools/worktree.mjs";
+  branchName,
+  worktreeDir,
+  nextBlock,
+  blockPorts,
+  withVariables,
+  substitute,
+  removalBlockers,
+  isLinkedWorktree,
+} from "../skills/init-project/seed/tools/worktree.mjs";
 
-test("la rama lleva tipo, prefijo con id y tema", () => {
-  assert.equal(nombreDeRama({ tipo: "feat", tema: "login", id: "12", prefijo: "t-" }), "feat/t-12-login");
+test("the branch carries type, prefix with id, and topic", () => {
+  assert.equal(branchName({ type: "feat", topic: "login", id: "12", prefix: "t-" }), "feat/t-12-login");
 });
 
-test("sin id la rama es tipo/tema, aunque haya prefijo", () => {
-  assert.equal(nombreDeRama({ tipo: "fix", tema: "login", prefijo: "t-" }), "fix/login");
+test("without an id the branch is type/topic, even with a prefix", () => {
+  assert.equal(branchName({ type: "fix", topic: "login", prefix: "t-" }), "fix/login");
 });
 
-test("sin prefijo el id va solo", () => {
-  assert.equal(nombreDeRama({ tipo: "feat", tema: "login", id: "283", prefijo: null }), "feat/283-login");
+test("without a prefix the id goes alone", () => {
+  assert.equal(branchName({ type: "feat", topic: "login", id: "283", prefix: null }), "feat/283-login");
 });
 
-test("un tema que no es kebab-case se rechaza con un error que dice qué hacer", () => {
-  assert.throws(() => nombreDeRama({ tipo: "feat", tema: "Login Nuevo" }), /minúsculas.*guiones/);
+test("a topic that is not kebab-case is rejected with an error that says what to do", () => {
+  assert.throws(() => branchName({ type: "feat", topic: "New Login" }), /lowercase.*hyphens/);
 });
 
-test("un tipo fuera de la lista se rechaza", () => {
-  assert.throws(() => nombreDeRama({ tipo: "hotfix", tema: "login" }), /feat, fix, chore, docs/);
+test("a type outside the list is rejected", () => {
+  assert.throws(() => branchName({ type: "hotfix", topic: "login" }), /feat, fix, chore, docs/);
 });
 
-test("el worktree va en una carpeta hermana con el nombre del repo y el tema", () => {
-  const raiz = join("C:", "dev", "miapp");
-  assert.equal(carpetaDelWorktree(raiz, "login"), join(dirname(raiz), "miapp-login"));
+test("the worktree goes in a sibling folder named after the repo and the topic", () => {
+  const root = join("C:", "dev", "myapp");
+  assert.equal(worktreeDir(root, "login"), join(dirname(root), "myapp-login"));
 });
 
-test("el bloque nuevo es el menor que no está en uso, empezando en 1", () => {
-  assert.equal(siguienteBloque({}), 1);
-  assert.equal(siguienteBloque({ a: { bloque: 1 }, b: { bloque: 3 } }), 2);
+test("the new block is the smallest one not in use, starting at 1", () => {
+  assert.equal(nextBlock({}), 1);
+  assert.equal(nextBlock({ a: { block: 1 }, b: { block: 3 } }), 2);
 });
 
-test("los puertos se desplazan por bloque y paso, archivo por archivo", () => {
-  const puertos = { ".env": { PORT: 3000, DB_PORT: 5432 }, "web/.env.local": { PORT: 3001 } };
-  assert.deepEqual(puertosDelBloque(puertos, 2, 10), {
+test("ports shift by block and step, file by file", () => {
+  const ports = { ".env": { PORT: 3000, DB_PORT: 5432 }, "web/.env.local": { PORT: 3001 } };
+  assert.deepEqual(blockPorts(ports, 2, 10), {
     ".env": { PORT: 3020, DB_PORT: 5452 },
     "web/.env.local": { PORT: 3021 },
   });
 });
 
-test("las variables se reemplazan si existen y se añaden si no, sin tocar las demás", () => {
-  const antes = "A=1\nPORT=3000\n# comentario\n";
-  assert.equal(conVariables(antes, { PORT: 3020, NUEVA: "x" }), "A=1\nPORT=3020\n# comentario\nNUEVA=x\n");
+test("variables are replaced if present and appended if not, leaving the rest untouched", () => {
+  const before = "A=1\nPORT=3000\n# comment\n";
+  assert.equal(withVariables(before, { PORT: 3020, NEW: "x" }), "A=1\nPORT=3020\n# comment\nNEW=x\n");
 });
 
-test("conVariables sobre un archivo vacío deja solo las variables", () => {
-  assert.equal(conVariables("", { PORT: 3020 }), "PORT=3020\n");
+test("withVariables on an empty file leaves only the variables", () => {
+  assert.equal(withVariables("", { PORT: 3020 }), "PORT=3020\n");
 });
 
-test("los marcadores de un comando se sustituyen y uno desconocido es un error", () => {
-  const contexto = { tema: "login", rama: "feat/login", bloque: 2, carpeta: "/x/miapp-login", raiz: "/x/miapp" };
-  assert.equal(sustituir("createdb miapp_{tema}_{bloque}", contexto), "createdb miapp_login_2");
-  assert.throws(() => sustituir("echo {nada}", contexto), /\{nada\}/);
+test("command placeholders are substituted and an unknown one is an error", () => {
+  const context = { topic: "login", branch: "feat/login", block: 2, dir: "/x/myapp-login", root: "/x/myapp" };
+  assert.equal(substitute("createdb myapp_{topic}_{block}", context), "createdb myapp_login_2");
+  assert.throws(() => substitute("echo {nothing}", context), /\{nothing\}/);
 });
 
-test("quitar se niega con cambios, procesos vivos, desde dentro o sin mergear", () => {
-  const limpio = { dentro: false, cambios: [], puertosVivos: [], mergeada: true, sinMergear: false };
-  assert.deepEqual(impedimentosDeQuitar(limpio), []);
-  const todo = impedimentosDeQuitar({ dentro: true, cambios: ["M a.ts"], puertosVivos: [3020], mergeada: false, sinMergear: false });
-  assert.equal(todo.length, 4);
-  assert.match(todo.join("\n"), /3020/);
+test("remove refuses with changes, live processes, from inside, or unmerged", () => {
+  const clean = { inside: false, changes: [], livePorts: [], merged: true, allowUnmerged: false };
+  assert.deepEqual(removalBlockers(clean), []);
+  const all = removalBlockers({ inside: true, changes: ["M a.ts"], livePorts: [3020], merged: false, allowUnmerged: false });
+  assert.equal(all.length, 4);
+  assert.match(all.join("\n"), /3020/);
 });
 
-test("con --sin-mergear, no estar mergeada deja de impedir", () => {
+test("with --unmerged, not being merged no longer blocks", () => {
   assert.deepEqual(
-    impedimentosDeQuitar({ dentro: false, cambios: [], puertosVivos: [], mergeada: false, sinMergear: true }),
+    removalBlockers({ inside: false, changes: [], livePorts: [], merged: false, allowUnmerged: true }),
     [],
   );
 });
 
-test("se detecta estar dentro de un worktree enlazado por la diferencia entre git-dir y common-dir", () => {
-  assert.equal(esWorktreeAnidado("/r/.git", "/r/.git"), false);
-  assert.equal(esWorktreeAnidado("/r/.git/worktrees/login", "/r/.git"), true);
+test("being inside a linked worktree is detected by git-dir differing from common-dir", () => {
+  assert.equal(isLinkedWorktree("/r/.git", "/r/.git"), false);
+  assert.equal(isLinkedWorktree("/r/.git/worktrees/login", "/r/.git"), true);
 });
