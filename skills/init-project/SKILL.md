@@ -24,11 +24,12 @@ The project keeps its own copies of what was seeded. Compare them with the ones 
    --version`. If the project's is older (or has no `--version`), show the diff and, with a yes, replace
    the project's file with the plugin's. If the versions match but the content differs, the project
    changed it on purpose: show the difference and leave it.
-2. **The method:** the `<!-- superdev-method: X.Y.Z -->` marker on the first line of the project's
-   `AGENTS.md` against the one in `seed/AGENTS.md` (no marker means it predates 1.0.0). If it is behind,
+2. **The method:** the `<!-- superdev-method: X.Y.Z -->` marker, searched for anywhere in the project's
+   `AGENTS.md`, against the one in `seed/AGENTS.md` (no marker means it predates 1.0.0). If it is behind,
    read the plugin's `CHANGELOG.md` (two folders up from this skill) and apply the steps of every version
    after the project's, **in the project's `language` and keeping what the project added**. Show the
-   changes before writing them, and update the marker at the end.
+   changes before writing them, and update the marker at the end. A marker that is missing goes where the
+   `CHANGELOG.md` section "Where the marker goes" says: never inside a block another tool rewrites.
 3. **What is missing:** any seed file that does not exist in the project, as in step 2 below.
 4. Say what was updated, what was left as is and why, and propose the commit message. **Do not commit.**
 
@@ -61,7 +62,8 @@ For each file in `seed/`:
 - **If it exists**, show what would change and wait for a yes:
   - Existing `CLAUDE.md`: add `@AGENTS.md` as the first line if it is not there. The rest stays.
   - Existing `AGENTS.md`: the method is added as its own section, "Working method", without touching what
-    it already had. If the rules clash, show the clash and let whoever asked decide.
+    it already had. The marker goes on the first line of that section, outside any block another tool
+    rewrites (`<!-- BEGIN:… -->` / `<!-- END:… -->`). If the rules clash, show the clash and let whoever asked decide.
   - Existing `docs/stumbles.md` or `docs/adr/`: they stay. Only what is missing is added (the template,
     ADR-0001 if there is no ADR at all).
 - `gitignore.fragment` is appended to `.gitignore` if `.superdev/` is not ignored.

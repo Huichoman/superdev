@@ -67,8 +67,9 @@ and they do not update themselves when the plugin does. The plugin's copies are 
 - **The worktree tool:** `node tools/worktree.mjs --version` against `node
   ../init-project/seed/tools/worktree.mjs --version` (paths relative to this skill's folder for the
   second one). A project copy with no `--version` predates 1.0.0.
-- **The method:** the `<!-- superdev-method: X.Y.Z -->` marker on the first line of the project's
-  `AGENTS.md` against the one in `../init-project/seed/AGENTS.md`. No marker means it predates 1.0.0.
+- **The method:** the `<!-- superdev-method: X.Y.Z -->` marker, searched for anywhere in the project's
+  `AGENTS.md` (not only its first line), against the one in `../init-project/seed/AGENTS.md`. No marker
+  means it predates 1.0.0.
 
 If the project is behind, it is a **discrepancy** in the briefing: name what is behind and from which
 version, point to the plugin's `CHANGELOG.md` (two folders up from this skill), and offer to run

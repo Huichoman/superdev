@@ -6,11 +6,20 @@ with the plugin's and points here; `init-project`, run on an already-seeded proj
 
 Two things are versioned separately:
 
-- **The method** — the marker `<!-- superdev-method: X.Y.Z -->` on the first line of the project's
-  `AGENTS.md`. The project's `AGENTS.md` is its own (translated, extended), so it is never overwritten:
+- **The method** — the marker `<!-- superdev-method: X.Y.Z -->` in the project's `AGENTS.md`: on its first
+  line, or at the start of the method's section when the file also holds other content or blocks that
+  another tool manages (see "Where the marker goes" below). The project's `AGENTS.md` is its own (translated, extended), so it is never overwritten:
   the steps below are applied to it by hand or by `init-project`, keeping its language and its additions.
 - **The worktree tool** — `node tools/worktree.mjs --version`. The tool is not edited per project, so it
   is replaced with the plugin's copy after showing the diff.
+
+## Where the marker goes
+
+The marker is searched for **anywhere** in `AGENTS.md`, not only on its first line. In a file seeded from
+scratch it is the first line. In a file that already had content, it goes on the first line of the
+"Working method" section, **outside any block another tool rewrites** —for example the
+`<!-- BEGIN:… -->` / `<!-- END:… -->` blocks some frameworks keep in `AGENTS.md`—, so that tool never moves
+or deletes it.
 
 ## 1.0.1 — 2026-12-05
 
@@ -25,7 +34,7 @@ Method 1.0.1 · worktree tool 1.0.0 (unchanged).
 - Commands that depend on each other run one after another, never in parallel: `git push` only after
   `git commit` has finished.
 
-Then change the first line to `<!-- superdev-method: 1.0.1 -->`. If `.superdev/debt.md` has an item about
+Then change the marker to `<!-- superdev-method: 1.0.1 -->`. If `.superdev/debt.md` has an item about
 the confirmation hook "not asking", it came from the agent not seeing the dialog: settle it.
 
 ## 1.0.0 — 2026-12-05
@@ -47,7 +56,7 @@ no method marker and a tool without `--version`.
 | `AGENTS.md` skill and agent names | `iniciar-proyecto`, `registrar-tropiezo`, `revision-de-adr`, `segunda-opinion`, `implementador`, `revisor-de-redaccion`, `cazador-de-fallos-silenciosos` | `init-project`, `log-stumble`, `adr-review`, `second-opinion`, `implementer`, `prose-reviewer`, `silent-failure-hunter` |
 | `AGENTS.md` §8, implementer statuses | `terminado`, `terminado-con-dudas`, `necesita-contexto`, `necesita-decision`, `bloqueado` | `done`, `done-with-concerns`, `needs-context`, `needs-decision`, `blocked` |
 
-Then add `<!-- superdev-method: 1.0.0 -->` as the first line of `AGENTS.md`.
+Then add `<!-- superdev-method: 1.0.0 -->` to `AGENTS.md`, where "Where the marker goes" says.
 
 In `.superdev/debt.md` and `decisions.md`, a leftover example line from the template
 (`- **<what is missing>.** …`, `- **<date> (<who decided>):** …`) is not a real entry: delete it.
