@@ -8,7 +8,7 @@ import {
   response,
   activityLine,
   shouldLog,
-} from "../scripts/hooks/superdev-hook.mjs";
+} from "../plugins/superdev/scripts/hooks/superdev-hook.mjs";
 
 test("Claude Code input is recognized by its snake_case fields", () => {
   const input = { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git commit -m x" }, cwd: "/r" };
