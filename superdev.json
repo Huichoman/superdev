@@ -1,0 +1,18 @@
+{
+  "language": "en",
+  "mainAgent": "claude",
+  "secondOpinion": null,
+  "secondOpinionModel": null,
+  "verify": "npm test",
+  "onResume": [],
+  "baseBranch": "develop",
+  "taskPrefix": null,
+  "adr": true,
+  "worktree": {
+    "copy": [],
+    "ports": {},
+    "portStep": 10,
+    "onCreate": [],
+    "onRemove": []
+  }
+}
