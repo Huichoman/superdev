@@ -6,3 +6,4 @@ Every architecture decision in the project, with its context and consequences. T
 | # | Decision | Status |
 |---|---|---|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions as ADRs | accepted |
+| [0002](0002-the-plugin-lives-in-its-own-folder.md) | The plugin lives in `plugins/superdev/`, apart from the repository that develops it | accepted |

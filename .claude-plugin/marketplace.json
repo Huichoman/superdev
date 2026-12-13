@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "superdev",
-      "source": "./",
+      "source": "./plugins/superdev",
       "description": "A workflow for coding agents: sessions with evidence, memory in files, worktrees, test first and reviewers."
     }
   ]
