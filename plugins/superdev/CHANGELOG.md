@@ -21,6 +21,23 @@ scratch it is the first line. In a file that already had content, it goes on the
 `<!-- BEGIN:… -->` / `<!-- END:… -->` blocks some frameworks keep in `AGENTS.md`—, so that tool never moves
 or deletes it.
 
+## 1.0.2 — 2026-12-13
+
+Method 1.0.1 · worktree tool 1.0.0 (both unchanged): nothing changes in a seeded project's `AGENTS.md`
+or `tools/worktree.mjs`.
+
+- **The plugin lives in `plugins/superdev/`.** In Antigravity, if it was installed from
+  `https://github.com/Huichoman/superdev`, uninstall it and install it again from
+  `https://github.com/Huichoman/superdev/plugins/superdev`. In Claude Code the marketplace already points
+  to the new folder: updating the plugin is enough.
+- **Antigravity no longer rejects every `run_command`.** The hook answered `{}` on `PreToolUse` for the
+  commands it did not stop, and Antigravity rejects an answer without `decision`; it now answers
+  `{ "decision": "allow" }`, also when the hook fails. Commit and push still ask. If a project's memory
+  records a local patch of the hook, it is settled once the plugin is reinstalled from this version.
+- **The seed carries `CLAUDE.md` and `docs/adr/template.md`.** In an already seeded project that lacks
+  either one, `init-project` copies it; for the files that already exist it only shows what would change
+  and waits for a yes.
+
 ## 1.0.1 — 2026-12-05
 
 Method 1.0.1 · worktree tool 1.0.0 (unchanged).
