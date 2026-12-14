@@ -40,8 +40,11 @@ nothing is taken as done without **evidence**.
 ### Antigravity
 
 ```text
-agy plugin install https://github.com/Huichoman/superdev
+agy plugin install https://github.com/Huichoman/superdev/plugins/superdev
 ```
+
+If you installed it from `https://github.com/Huichoman/superdev`, before the plugin moved into its own
+folder, uninstall it and install it again from this URL.
 
 ### Then, in each project
 
@@ -85,6 +88,19 @@ The full rules live in the `AGENTS.md` that `init-project` seeds.
 | `taskPrefix` | How a task is named in branches and commits, or `null` |
 | `adr` | Whether the project records decisions as ADRs |
 | `worktree` | `copy` (files git does not bring), `ports` and `portStep`, and the `onCreate` / `onRemove` commands |
+
+## Developing superdev
+
+The plugin is the folder [`plugins/superdev/`](plugins/superdev/), and only that folder reaches an
+install. The repository root holds the marketplace manifest, the tests and the method this repository
+runs on: its own [`AGENTS.md`](AGENTS.md), [`docs/adr/`](docs/adr/) and `tools/worktree.mjs`, seeded
+with `init-project`. The reasons are in [ADR-0002](docs/adr/0002-the-plugin-lives-in-its-own-folder.md).
+
+- Branches follow git-flow: work goes to `develop` by PR, and `main` changes only through a release or a
+  hotfix. Details in the "Branching in this repository: git-flow" section of `AGENTS.md`.
+- `npm test` runs the tests, Node only, no dependencies.
+- The changes that seeded projects must apply are in
+  [`plugins/superdev/CHANGELOG.md`](plugins/superdev/CHANGELOG.md).
 
 ## License
 
