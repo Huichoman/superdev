@@ -10,8 +10,9 @@
  *   session knows where things stand even if nobody closed.
  * - **SessionStart** (Claude Code only): reminds that the project memory is in `.superdev/`.
  *
- * It never breaks the session: on any error it exits 0 with no opinion. In both agents a hook that
- * does not decide lets the action through, so failing here equals not having the hook, not blocking.
+ * It never breaks the session: on any error it exits 0 and lets the action through, so failing here
+ * equals not having the hook, not blocking. In Claude Code that means writing nothing. Antigravity
+ * rejects a PreToolUse answer without `decision`, so there it says `allow` explicitly.
  */
 
 import { execFileSync } from "node:child_process";
@@ -80,7 +81,7 @@ export function response(agent, event, { ask = false, reason = GIT_REASON, conte
     return null;
   }
   if (agent === "antigravity") {
-    if (event === "PreToolUse" && ask) return { decision: "ask", reason };
+    if (event === "PreToolUse") return ask ? { decision: "ask", reason } : { decision: "allow" };
     return {};
   }
   return null;
@@ -156,13 +157,15 @@ function readStdin() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   let agent = null;
+  let hookEvent = null;
   try {
     const event = normalize(JSON.parse(readStdin() || "{}"));
     agent = event?.agent ?? null;
+    hookEvent = event?.event ?? null;
     const output = event === null ? null : decide({ ...event, cwd: event.cwd ?? process.cwd() });
     if (output !== null) process.stdout.write(JSON.stringify(output));
   } catch {
-    if (agent === "antigravity") process.stdout.write("{}");
+    if (agent === "antigravity") process.stdout.write(JSON.stringify(response(agent, hookEvent ?? "")));
   }
   process.exitCode = 0;
 }

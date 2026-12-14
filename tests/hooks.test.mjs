@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 import {
   normalize,
@@ -62,6 +64,19 @@ test("asking for confirmation in Claude uses permissionDecision ask inside hookS
 
 test("asking for confirmation in Antigravity uses decision ask", () => {
   assert.deepEqual(response("antigravity", "PreToolUse", { ask: true, reason: "m" }), { decision: "ask", reason: "m" });
+});
+
+// Antigravity rejects a PreToolUse answer without `decision`: an empty object blocks every command.
+test("letting a command through in Antigravity uses decision allow", () => {
+  assert.deepEqual(response("antigravity", "PreToolUse", { ask: false }), { decision: "allow" });
+});
+
+test("if the hook fails on an Antigravity PreToolUse, it lets the command through", () => {
+  const hook = fileURLToPath(new URL("../plugins/superdev/scripts/hooks/superdev-hook.mjs", import.meta.url));
+  // A command that is not a string makes publishesToGit throw, which reaches the catch.
+  const input = JSON.stringify({ hookEventName: "PreToolUse", toolCall: { name: "run_command", args: { command: {} } } });
+  const output = execFileSync(process.execPath, [hook], { input, encoding: "utf8" });
+  assert.deepEqual(JSON.parse(output), { decision: "allow" });
 });
 
 test("with nothing to say, Claude writes nothing and Antigravity writes an empty object", () => {
